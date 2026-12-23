@@ -6,7 +6,7 @@ permission, and the part that receives your keys runs sandboxed with no access t
 
 ## Status
 
-Version 1.1.0 is the newest release. It has been tried on one Mac and one version of macOS
+Version 1.1.1 is the newest release. It has been tried on one Mac and one version of macOS
 only (see [What has been tried](#what-has-been-tried)); reports from other setups are welcome
 as issues.
 
