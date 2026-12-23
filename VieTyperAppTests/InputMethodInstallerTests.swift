@@ -27,6 +27,23 @@ struct InputMethodInstallerTests {
         #expect(left == [InputMethodInstaller.bundleName])
     }
 
+    @Test func theInstalledCopyCarriesNoDownloadMark() throws {
+        let source = scratch.makeBundle(version: "1.2.0")
+        let name = InputMethodInstaller.downloadMark
+        let value = Array("0083;00000000;Browser;".utf8)
+        let marked = [source.path, source.appendingPathComponent("Contents").path,
+                      source.appendingPathComponent("Contents/marker.txt").path]
+        for path in marked { #expect(setxattr(path, name, value, value.count, 0, XATTR_NOFOLLOW) == 0) }
+        try installer.install(from: source, enabling: true)
+        let installed = installer.installedBundle
+        for path in [installed.path, installed.appendingPathComponent("Contents").path,
+                     installed.appendingPathComponent("Contents/marker.txt").path] {
+            #expect(getxattr(path, name, nil, 0, 0, XATTR_NOFOLLOW) == -1)
+        }
+        // The app's own copy keeps its mark: only what was installed is changed.
+        #expect(getxattr(source.path, name, nil, 0, 0, XATTR_NOFOLLOW) > 0)
+    }
+
     @Test func anUpdateOfTheSelectedCopySwitchesAwayAndBack() throws {
         try installer.install(from: scratch.makeBundle(named: "Old/VieTyperIM.app", version: "1.0.0", marker: "old"), enabling: true)
         control.selectInputMethod()
@@ -111,14 +128,22 @@ struct InputMethodStatusTests {
     }
 
     @Test func aCopyThatGoesAwayIsToldToTheInputSources() {
+        installOld()
         let status = status()
-        status.install()
-        #expect(!control.calls.contains("bundleWentAway"))
+        #expect(!control.calls.contains("bundleIsMissing"))
         status.remove()
-        #expect(control.calls.last == "bundleWentAway")
+        #expect(control.calls.last == "bundleIsMissing")
         // Once is enough: nothing is told again while there is still no copy.
         status.refresh()
-        #expect(control.calls.filter { $0 == "bundleWentAway" }.count == 1)
+        #expect(control.calls.filter { $0 == "bundleIsMissing" }.count == 1)
+    }
+
+    @Test func aStartWithoutACopyIsToldToTheInputSources() {
+        let status = status()
+        #expect(control.calls == ["bundleIsMissing"])
+        status.install()
+        status.remove()
+        #expect(control.calls.filter { $0 == "bundleIsMissing" }.count == 1)
     }
 
     @Test func enabledOrSelectedMeansNothingWithoutACopyOnDisk() {
@@ -180,7 +205,8 @@ struct InputMethodStatusTests {
         status.install()
         #expect(status.failure != nil)
         #expect(status.stage == .notInstalled)
-        #expect(control.calls.isEmpty)
+        // Nothing was asked of the input sources.
+        #expect(control.calls == ["bundleIsMissing"])
     }
 
     @Test func becomingSelectedIsAnnouncedOnce() {

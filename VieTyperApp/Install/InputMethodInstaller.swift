@@ -13,8 +13,8 @@ protocol InputSourceControl: AnyObject {
     @discardableResult func selectKeyboardLayout() -> Bool
     func stopInputMethod()
     func startInputMethod(at bundle: URL)
-    /// The installed copy is gone, deleted by the app or by anyone else.
-    func bundleWentAway()
+    /// There is no installed copy: never installed, or deleted by the app or by anyone else.
+    func bundleIsMissing()
 }
 
 /// The input sources of this Mac.
@@ -29,7 +29,7 @@ final class SystemInputSources: InputSourceControl {
     @discardableResult func selectKeyboardLayout() -> Bool { InputSources.selectKeyboardLayout() }
     func stopInputMethod() { InputSources.stopRunningInputMethod() }
     func startInputMethod(at bundle: URL) { InputSources.startInputMethod(at: bundle) }
-    func bundleWentAway() { InputSources.asksNewProcess = true }
+    func bundleIsMissing() { InputSources.asksNewProcess = true }
 }
 
 /// The version of an application bundle, compared number by number: 1.10 is newer than 1.9.
@@ -94,6 +94,7 @@ struct InputMethodInstaller {
         let staged = folder.appendingPathComponent(".\(Self.bundleName).new")
         if files.fileExists(atPath: staged.path) { try files.removeItem(at: staged) }
         try files.copyItem(at: source, to: staged)
+        Self.removeDownloadMark(from: staged)
 
         let wasSelected = control.isSelected
         if wasSelected { control.selectKeyboardLayout() }
@@ -110,6 +111,20 @@ struct InputMethodInstaller {
         control.startInputMethod(at: installedBundle)
         if wasSelected { control.selectInputMethod() }
     }
+
+    /// Takes the mark of a downloaded file off the bundle and everything in it.
+    ///
+    /// An app copied out of a downloaded disk image carries the mark on every file, and a copy
+    /// of the input method inherits it.
+    nonisolated static func removeDownloadMark(from bundle: URL) {
+        removexattr(bundle.path, downloadMark, XATTR_NOFOLLOW)
+        let inside = FileManager.default.enumerator(at: bundle, includingPropertiesForKeys: nil)
+        while let file = inside?.nextObject() as? URL {
+            removexattr(file.path, downloadMark, XATTR_NOFOLLOW)
+        }
+    }
+
+    nonisolated static let downloadMark = "com.apple.quarantine"
 
     /// Deletes the input method from the folder and takes it out of the list of input sources.
     func remove() throws {
@@ -150,6 +165,6 @@ final class PretendInputSources: InputSourceControl {
     @discardableResult func selectKeyboardLayout() -> Bool { calls.append("selectKeyboardLayout"); isSelected = false; return true }
     func stopInputMethod() { calls.append("stop") }
     func startInputMethod(at bundle: URL) { calls.append("start") }
-    func bundleWentAway() { calls.append("bundleWentAway") }
+    func bundleIsMissing() { calls.append("bundleIsMissing") }
 }
 #endif

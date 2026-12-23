@@ -60,10 +60,15 @@ final class InputMethodStatus {
     }
 
     /// Reads the three facts again. Called whenever the system says they changed.
+    /// Told once: the input sources only need to know that it happened.
+    private var toldMissing = false
+
     func refresh() {
-        let wasInstalled = installedVersion != nil
         installedVersion = installer.installedVersion
-        if wasInstalled, installedVersion == nil { installer.control.bundleWentAway() }
+        if installedVersion == nil, !toldMissing {
+            toldMissing = true
+            installer.control.bundleIsMissing()
+        }
         isEnabled = installedVersion != nil && installer.control.isEnabled
         let wasSelected = isSelected
         isSelected = isEnabled && installer.control.isSelected

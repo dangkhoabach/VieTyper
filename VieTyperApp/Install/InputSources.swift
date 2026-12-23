@@ -129,11 +129,13 @@ enum InputSources {
 
     // MARK: - A process started for one request
 
-    /// True once this process has seen the input method's bundle go away. From then on macOS
-    /// shows this process the source as it was at that moment: put back and turned on, it stays
-    /// "off" here for good, and what this process asks of it reaches nothing. A process started
-    /// afterwards sees it as it is (measured on macOS 27.3). So every question and request
-    /// about the input method is then passed to a copy of this app started for it.
+    /// True once this process has seen the Mac without the input method's bundle: at launch
+    /// before a first install, or after the bundle went away. From then on macOS shows this
+    /// process the source as it was at that moment: installed and turned on, it cannot be
+    /// selected from here and never reads as selected, and after a removal it stays "off" for
+    /// good. A process started afterwards sees it as it is (measured on macOS 27.3). So every
+    /// question and request about the input method is then passed to a copy of this app started
+    /// for it.
     static var asksNewProcess = false
 
     private static let requestFlag = "--input-source"
