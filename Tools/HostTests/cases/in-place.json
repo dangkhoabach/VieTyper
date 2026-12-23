@@ -1,0 +1,10 @@
+[
+ {"pre": "viêt", "keys": "j ", "expect": "việt ", "inPlace": true},
+ {"pre": "xin chao", "keys": "f ", "expect": "xin chào ", "inPlace": true},
+ {"pre": "tiếng", "keys": "<bs>g ", "expect": "tiếng ", "inPlace": true},
+ {"pre": "hello wor", "keys": "ld ", "expect": "hello world ", "inPlace": true},
+ {"keys": "toi<esc>s ", "expect": "tói ", "inPlace": true},
+ {"keys": "chao <bs>f ", "expect": "chào ", "inPlace": true},
+ {"pre": "window", "keys": "as ", "expect": "windowas ", "inPlace": true},
+ {"keys": "xin chao<left><right>f ", "expect": "xin chào ", "inPlace": true}
+]

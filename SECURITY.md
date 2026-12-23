@@ -1,0 +1,64 @@
+# Security policy
+
+## Reporting a vulnerability
+
+Please report security issues privately, not in a public issue:
+
+- **GitHub:** Security tab → **Report a vulnerability** on this repository, or
+- **Contact form** on [dangkhoabach.vn](https://dangkhoabach.vn), asking for a private channel.
+
+Include the VieTyper version, your macOS version, the application you were typing in and the
+steps to reproduce. Leave out anything you typed that you would not want read: a made-up
+example that shows the fault is enough. You will get a reply within a week. Please give a fix
+the chance to ship before you disclose the issue publicly.
+
+## Supported versions
+
+VieTyper has no public release yet. Once it has, only the latest release gets security fixes.
+
+## What an input method can see
+
+While VieTyper is the selected input source, macOS hands it every key typed into a text field
+before the application gets it. That is what an input method is for, and it is why VieTyper is
+built in two parts with different rights:
+
+- **The input method** (`VieTyperIM`) receives the keys. It runs in the App Sandbox with no
+  network entitlement, so it has no way to send anything anywhere. Outside its sandbox it can
+  read one folder, the one the app keeps the settings in, and write nowhere.
+- **The app** (`VieTyper`) installs the input method, shows the settings and checks for updates.
+  It never receives a key typed into another application.
+
+VieTyper uses InputMethodKit, the system's own interface for input methods. It asks for no
+Accessibility and no Input Monitoring permission, and gets no keys while another input source
+is selected.
+
+What is typed is never written to a file, a log or the pasteboard, and is kept in memory only
+for the word being typed. The log carries the bundle identifier of an application whose text
+could not be edited in place, never the text.
+
+The input method stores two things, in its own sandbox: which applications could not be edited
+in place, and whether Vietnamese was on, overall and in each application when that setting is
+used. Both are lists of bundle identifiers.
+
+## Scope
+
+These are in scope:
+
+- **Typed text leaving the input method:** any text or key written to a file, a log, the
+  pasteboard or anywhere else that outlives the word being typed.
+- **Network:** the input method opening a connection of any kind, or a release whose input
+  method carries a network entitlement.
+- **The sandbox:** the input method reading or writing outside its sandbox, other than reading
+  the settings folder.
+- **Settings:** a crafted settings file making the input method do anything but type
+  differently, or stopping it from starting.
+- **Installing:** the app putting anything but its own input method into
+  `~/Library/Input Methods`, or being led to replace or delete something else there.
+- **Updates:** installing an update that is not signed with the release key.
+
+Out of scope:
+
+- A Mac that is already compromised, or someone using it while it is unlocked.
+- Another program that was given Accessibility or Input Monitoring permission and reads the
+  keyboard by itself.
+- What the application typed into does with the text once it has it.

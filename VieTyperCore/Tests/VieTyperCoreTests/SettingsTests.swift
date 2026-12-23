@@ -1,0 +1,63 @@
+import Foundation
+import Testing
+@testable import VieTyperCore
+
+@Suite struct SettingsTests {
+    @Test func aSavedFileLoadsBackTheSame() throws {
+        var settings = Settings()
+        settings.method = .vni
+        settings.modernTonePlacement = false
+        settings.toggleShortcut = Shortcut(keyCode: 6, option: true)
+        settings.macros = [Macro(shortcut: "vn", text: "Việt Nam")]
+        settings.apps["com.example.editor"] = AppRule(output: .composition, language: .english)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("vietyper-\(UUID().uuidString)/settings.json")
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        try settings.save(to: url)
+        #expect(Settings.load(from: url) == settings)
+    }
+
+    @Test func missingKeysKeepTheirDefaults() throws {
+        let old = Data(#"{"method":"vni","somethingFromTheFuture":3}"#.utf8)
+        let settings = try JSONDecoder().decode(Settings.self, from: old)
+        #expect(settings.method == .vni)
+        #expect(settings.toggleShortcut == .controlShift)
+        #expect(settings.checksSpelling)
+    }
+
+    @Test func aShortcutThatWasTurnedOffStaysOff() throws {
+        var settings = Settings()
+        settings.toggleShortcutEnabled = false
+        let data = try JSONEncoder().encode(settings)
+        #expect(try JSONDecoder().decode(Settings.self, from: data).toggleShortcutEnabled == false)
+    }
+
+    @Test func aMissingOrBrokenFileGivesTheDefaults() {
+        let nowhere = FileManager.default.temporaryDirectory.appendingPathComponent("vietyper-\(UUID().uuidString).json")
+        #expect(Settings.load(from: nowhere) == Settings())
+    }
+
+    @Test func theOutputModeFollowsTheRuleThenTheKindOfApplication() {
+        var settings = Settings()
+        #expect(settings.outputMode(for: "com.apple.TextEdit", kind: .other) == .direct)
+        #expect(settings.outputMode(for: "com.apple.Terminal", kind: Hosts.kind(of: "com.apple.Terminal")) == .terminal)
+        #expect(settings.outputMode(for: "com.google.Chrome.canary", kind: Hosts.kind(of: "com.google.Chrome.canary")) == .direct)
+        #expect(Hosts.fallbackMode(for: Hosts.kind(of: "com.google.Chrome.canary")) == .composition)
+        #expect(Hosts.fallbackMode(for: .terminal) == .terminal)
+        #expect(Hosts.kind(of: "org.example.app", carriesChromium: true) == .chromium)
+        // A code editor is recognised before the framework it is built on.
+        #expect(Hosts.kind(of: "com.microsoft.VSCodeInsiders", carriesChromium: true) == .codeEditor)
+        #expect(settings.outputMode(for: "com.microsoft.VSCode", kind: .codeEditor) == .composition)
+        settings.apps["com.apple.Terminal"] = AppRule(output: .composition)
+        #expect(settings.outputMode(for: "com.apple.Terminal", kind: .terminal) == .composition)
+        settings.forcedOutput = .direct
+        #expect(settings.outputMode(for: "com.apple.Terminal", kind: .terminal) == .direct)
+    }
+
+    @Test func aShortcutNeedsMoreThanOneBareKey() {
+        #expect(Shortcut.controlShift.isUsable)
+        #expect(Shortcut(keyCode: 6, option: true).isUsable)
+        #expect(!Shortcut(shift: true).isUsable)
+        #expect(!Shortcut(keyCode: 6).isUsable)
+        #expect(!Shortcut(keyCode: 6, shift: true).isUsable)
+    }
+}

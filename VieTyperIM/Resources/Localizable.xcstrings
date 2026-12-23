@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Open VieTyper…" : {
+      "comment" : "Input menu: opens the app",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở VieTyper…"
+          }
+        }
+      }
+    },
+    "Vietnamese" : {
+      "comment" : "Input menu: typing Vietnamese is on",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếng Việt"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

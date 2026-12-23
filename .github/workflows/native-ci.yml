@@ -1,0 +1,63 @@
+name: Native (Swift) CI
+
+# Build + test only. Releases are signed and notarized on the maintainer's
+# Mac, so nothing here needs a secret.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "VieTyperApp/**"
+      - "VieTyperIM/**"
+      - "VieTyperAppTests/**"
+      - "VieTyperCore/**"
+      - "VieTyper.xcodeproj/**"
+      - "Tools/**"
+      - ".github/workflows/native-ci.yml"
+  pull_request:
+    paths:
+      - "VieTyperApp/**"
+      - "VieTyperIM/**"
+      - "VieTyperAppTests/**"
+      - "VieTyperCore/**"
+      - "VieTyper.xcodeproj/**"
+      - "Tools/**"
+      - ".github/workflows/native-ci.yml"
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select latest available Xcode
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          echo "Using $LATEST"
+          sudo xcode-select -s "$LATEST"
+          xcodebuild -version
+
+      - name: Test VieTyperCore (headless package)
+        working-directory: VieTyperCore
+        run: swift test
+
+      # Local.xcconfig is gitignored (per-machine signing identity); the
+      # example is ad-hoc, which is all a compile check needs.
+      - name: Create Local.xcconfig
+        run: cp Local.xcconfig.example Local.xcconfig
+
+      # The scheme builds the app and the input method it carries.
+      - name: Build VieTyperApp
+        run: |
+          xcodebuild -project VieTyper.xcodeproj -scheme VieTyperApp -configuration Debug build \
+            CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+
+      # Compile check only: running them needs a keyboard session and real applications.
+      - name: Build the host test tools
+        run: Tools/HostTests/build.sh
+
+      # The tests run inside a Debug copy of the app.
+      - name: Test VieTyperApp
+        run: |
+          xcodebuild -project VieTyper.xcodeproj -scheme VieTyperApp -destination "platform=macOS" test \
+            CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO

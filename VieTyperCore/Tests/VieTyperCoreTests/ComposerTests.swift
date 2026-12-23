@@ -1,0 +1,475 @@
+import Foundation
+import Testing
+@testable import VieTyperCore
+
+/// A text field that behaves like an application: it holds text, a caret and a composition area,
+/// and can be told to misbehave the way some applications do.
+final class FakeClient: TextClient {
+    var units: [UInt16] = []
+    var caret = 0
+    var selected = 0
+    var composition = ""
+    var reportsSelection = true
+    var canReadText = true
+    /// Inserts at the caret and leaves the range it was asked to replace alone.
+    var ignoresReplacementRange = false
+    /// Like Chromium: the caret is reported as it was this many edits ago.
+    var selectionLag = 0
+    private var caretHistory: [Int] = []
+    /// A terminal: a key that is not a character is dropped when it is pressed while a composition
+    /// is open, and a carriage return typed by the input method starts a new line.
+    var isTerminal = false
+    var edits = 0
+
+    init(_ text: String = "") {
+        units = Array(text.utf16)
+        caret = units.count
+    }
+
+    var text: String { String(decoding: units, as: UTF16.self) }
+    /// What a person would see: the text with the composition at the caret.
+    var display: String {
+        String(decoding: units[..<caret] + Array(composition.utf16) + units[caret...], as: UTF16.self)
+    }
+
+    func selection() -> TextSpan? {
+        guard reportsSelection else { return nil }
+        // As in a real text view, the composition is part of the text and the caret is at its end.
+        let now = caret + composition.utf16.count
+        guard selectionLag > 0 else { return TextSpan(location: now, length: selected) }
+        let index = caretHistory.count - selectionLag
+        return TextSpan(location: index >= 0 ? caretHistory[index] : 0, length: 0)
+    }
+
+    /// Called after each edit, so that a lagging client can answer with an older caret.
+    private func remember() {
+        caretHistory.append(caret + composition.utf16.count)
+    }
+
+    func text(in range: TextSpan) -> String? {
+        guard canReadText else { return nil }
+        let end = min(units.count, range.location + range.length)
+        guard range.location >= 0, range.location <= end else { return nil }
+        return String(decoding: units[range.location..<end], as: UTF16.self)
+    }
+
+    func insert(_ text: String, replacing range: TextSpan?) {
+        edits += 1
+        composition = ""
+        var target = TextSpan(location: caret, length: selected)
+        if let range, !ignoresReplacementRange { target = range }
+        let text = isTerminal ? text.replacingOccurrences(of: "\r", with: "\n") : text
+        units.replaceSubrange(target.location..<target.location + target.length, with: Array(text.utf16))
+        caret = target.location + text.utf16.count
+        selected = 0
+        remember()
+    }
+
+    func setComposition(_ text: String) {
+        composition = text
+        remember()
+    }
+
+    /// The application's own handling of a key the composer did not use.
+    func typeNatively(_ key: Key, _ character: Character?) {
+        switch key {
+        case .character(let character):
+            insert(String(character), replacing: nil)
+            edits -= 1
+        case .backspace:
+            if selected > 0 {
+                insert("", replacing: nil)
+                edits -= 1
+            } else if caret > 0 {
+                units.remove(at: caret - 1)
+                caret -= 1
+            }
+        case .control, .other:
+            if let character {
+                insert(String(character), replacing: nil)
+                edits -= 1
+            }
+        }
+    }
+}
+
+/// Sends `keys` through the composer the way an input method would. "\u{8}" is Backspace, "\n" Return
+/// "\u{1B}" a key that only moves away, such as an arrow, and "\u{1}" the key that leaves the word plain.
+func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
+    for character in keys {
+        if character == "\u{1}" {
+            composer.leaveWordPlain(client: client)
+            continue
+        }
+        let key: Key = character == "\u{8}" ? .backspace : character == "\n" ? .control("\r") : character == "\u{1B}" ? .other : .character(character)
+        let wasComposing = !client.composition.isEmpty
+        if !composer.handle(key, client: client) {
+            if client.isTerminal, wasComposing, character == "\n" || character == "\u{1B}" { continue }
+            client.typeNatively(key, character == "\n" ? "\n" : nil)
+        }
+    }
+}
+
+@Suite struct ComposerTests {
+    static let sentences: [(String, String)] = [
+        ("tieengs vieetj ", "tiếng việt "),
+        ("Xin chaof cacs banj!", "Xin chào các bạn!"),
+        ("tooi ddang gox text trong window, user ok.", "tôi đang gõ text trong window, user ok."),
+        ("saw two data\n", "saw two data\n"),
+        ("nguwowif\u{8}\u{8}i ", "ngưi "),
+        ("vieetj\u{8}\u{8}\u{8}\u{8}nam ", "nam "),
+        ("ddc ko dc, hoir laij ", "đc ko dc, hỏi lại "),
+        ("thuowr xuwa ", "thuở xưa "),
+        ("a", "a"), ("as", "á"), ("", ""),
+    ]
+
+    @Test(arguments: OutputMode.allCases)
+    func sentencesComeOutTheSameInEveryMode(mode: OutputMode) {
+        for (keys, expected) in Self.sentences {
+            let client = FakeClient()
+            client.isTerminal = mode == .terminal
+            var composer = Composer(mode: mode)
+            send(keys, to: &composer, client)
+            #expect(client.display == expected, "\(keys)")
+        }
+    }
+
+    @Test func directModeTouchesOnlyWhatChanges() {
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        send("tie", to: &composer, client)
+        #expect(client.text == "tie" && client.composition.isEmpty)
+        send("e", to: &composer, client)
+        #expect(client.text == "tiê")
+        send("ngs", to: &composer, client)
+        #expect(client.text == "tiếng")
+        #expect(client.edits == 7)
+    }
+
+    @Test func compositionModeHoldsTheWordUntilItEnds() {
+        let client = FakeClient("xin ")
+        var composer = Composer(mode: .composition)
+        send("chaof", to: &composer, client)
+        #expect(client.text == "xin " && client.composition == "chào")
+        send(" ", to: &composer, client)
+        #expect(client.text == "xin chào " && client.composition.isEmpty)
+    }
+
+    @Test func compositionModeLetsGoOfWordsThatAreNotVietnamese() {
+        let client = FakeClient()
+        var composer = Composer(mode: .composition)
+        send("cl", to: &composer, client)
+        #expect(client.text == "cl" && client.composition.isEmpty)
+        send("ass tex", to: &composer, client)
+        #expect(client.text == "class " && client.composition == "tẽ")
+        send("t", to: &composer, client)
+        #expect(client.text == "class text" && client.composition.isEmpty)
+    }
+
+    @Test func compositionCommitsWhenTheApplicationAsks() {
+        let client = FakeClient()
+        var composer = Composer(mode: .composition)
+        send("vieetj", to: &composer, client)
+        composer.commit(client: client)
+        #expect(client.text == "việt" && client.composition.isEmpty)
+    }
+
+    @Test func aMovedCaretStartsANewWord() {
+        let client = FakeClient("xyz ")
+        var composer = Composer(mode: .direct)
+        send("to", to: &composer, client)
+        client.caret = 0  // the mouse
+        send("as ", to: &composer, client)
+        #expect(client.text == "á xyz to")
+    }
+
+    @Test func textChangedBehindTheComposerIsLeftAlone() {
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        send("to", to: &composer, client)
+        client.insert("ols", replacing: nil)  // an autocompletion
+        send("f ", to: &composer, client)
+        #expect(client.text == "toolsf ")
+    }
+
+    @Test func typingReplacesTheSelection() {
+        let client = FakeClient("hello")
+        client.caret = 0
+        client.selected = 5
+        var composer = Composer(mode: .direct)
+        send("vieetj", to: &composer, client)
+        #expect(client.text == "việt")
+    }
+
+    @Test func aWordAlreadyThereCanTakeATone() {
+        let client = FakeClient("toi ban")
+        var composer = Composer(mode: .direct)
+        send("j ", to: &composer, client)
+        #expect(client.text == "toi bạn ")
+
+        let middle = FakeClient("toi ban")
+        middle.caret = 2
+        send("s", to: &composer, middle)
+        #expect(middle.text == "tosi ban")
+
+        let english = FakeClient("is")
+        send("s", to: &composer, english)
+        #expect(english.text == "iss")
+
+        let off = FakeClient("ban")
+        composer.editsExistingWords = false
+        send("j", to: &composer, off)
+        #expect(off.text == "banj")
+    }
+
+    @Test func aRestoredWordIsRewrittenBeforeTheSpace() {
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        send("saw", to: &composer, client)
+        #expect(client.text == "să")
+        send(" ", to: &composer, client)
+        #expect(client.text == "saw ")
+    }
+
+    @Test func aDictionaryCanBePluggedIn() {
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        composer.isForeignWord = { ["issue"].contains($0) }
+        send("issue ", to: &composer, client)
+        #expect(client.text == "issue ")
+    }
+
+    @Test func anApplicationThatDoesNotReportItsSelectionGetsComposition() {
+        let client = FakeClient()
+        client.reportsSelection = false
+        var composer = Composer(mode: .direct)
+        send("vieetj ", to: &composer, client)
+        #expect(composer.mode == .composition && composer.gaveUpDirectMode)
+        #expect(client.display == "việt ")
+    }
+
+    @Test func anApplicationThatCannotBeReadBackGetsCompositionAfterAFewWords() {
+        let client = FakeClient()
+        client.canReadText = false
+        var composer = Composer(mode: .direct)
+        send("mot hai ba ", to: &composer, client)
+        #expect(composer.mode == .composition)
+        send("boons ", to: &composer, client)
+        #expect(client.text.hasSuffix("bốn "))
+    }
+
+    @Test func switchingModeForgetsTheWord() {
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        send("to", to: &composer, client)
+        composer.setMode(.composition)
+        send("s", to: &composer, client)
+        #expect(client.display == "tos")
+    }
+
+    @Test func terminalModeNeverReadsTheScreenAndKeepsReturn() {
+        let client = FakeClient()
+        client.isTerminal = true
+        client.reportsSelection = false
+        client.canReadText = false
+        var composer = Composer(mode: .terminal)
+        send("git commit -m \"suwar looix gox tieengs Vieetj\"\nls\n\n", to: &composer, client)
+        #expect(client.text == "git commit -m \"sửa lỗi gõ tiếng Việt\"\nls\n\n")
+        #expect(client.composition.isEmpty)
+        #expect(composer.mode == .terminal)
+    }
+
+    @Test func aTerminalDropsReturnAfterAWordInPlainCompositionMode() {
+        // Why terminals have a mode of their own.
+        let client = FakeClient()
+        client.isTerminal = true
+        var composer = Composer(mode: .composition)
+        send("vieetj\n", to: &composer, client)
+        #expect(client.text == "việt")
+    }
+
+    @Test func aWordAfterTheCaretMovedIsANewWordInCompositionMode() {
+        let client = FakeClient("xin chao ")
+        var composer = Composer(mode: .composition)
+        send("windows", to: &composer, client)
+        #expect(client.text == "xin chao windows")
+        // The mouse puts the caret after "xin"; nothing tells the composer.
+        client.caret = 3
+        send("f", to: &composer, client)
+        #expect(client.display == "xinf chao windows")
+        let other = FakeClient("ab windows")
+        var second = Composer(mode: .composition)
+        send("server", to: &second, other)
+        other.caret = 2
+        send("vieetj ", to: &second, other)
+        #expect(other.text == "abviệt  windowsserver")
+    }
+
+    @Test func aTerminalHoldsEveryWordUntilItEnds() {
+        // After Return, which a terminal handles without the input method, the next word must
+        // still be Vietnamese.
+        let client = FakeClient()
+        client.isTerminal = true
+        var composer = Composer(mode: .terminal)
+        send("ls", to: &composer, client)
+        #expect(client.text.isEmpty && client.composition == "ls")
+        send("\n", to: &composer, client)
+        #expect(client.text == "ls\n")
+        send("vieetj\n", to: &composer, client)
+        #expect(client.text == "ls\nviệt\n")
+    }
+
+    @Test(arguments: [1, 2])
+    func aCaretReportedLateDoesNotBreakAPlainWord(lag: Int) {
+        for (keys, expected) in [("class ", "class "), ("windows server ", "windows server "), ("const x = class ", "const x = class ")] {
+            let client = FakeClient()
+            client.selectionLag = lag
+            var composer = Composer(mode: .composition)
+            send(keys, to: &composer, client)
+            #expect(client.display == expected, "\(keys) with a caret \(lag) behind")
+        }
+    }
+
+    @Test func anApplicationThatAnswersWronglyAtTypingSpeedIsGivenUp() {
+        // The caret answers lag, so the word read back is not the word written, with no time for
+        // a hand to have moved the caret.
+        let client = FakeClient()
+        client.selectionLag = 3
+        var composer = Composer(mode: .direct)
+        var time = 0.0
+        for character in "tieengs vieetj tieengs vieetj " {
+            time += 0.05
+            if !composer.handle(.character(character), client: client, at: time) {
+                client.typeNatively(.character(character), nil)
+            }
+        }
+        #expect(composer.gaveUpDirectMode)
+        #expect(composer.mode == .composition)
+    }
+
+    @Test func aMovedCaretIsNotHeldAgainstTheApplication() {
+        let client = FakeClient("mot hai ba ")
+        var composer = Composer(mode: .direct)
+        var time = 0.0
+        for round in 0..<6 {
+            // Type part of a word, click somewhere else after a pause, go on.
+            for character in "vie" {
+                time += 0.08
+                _ = composer.handle(.character(character), client: client, at: time)
+            }
+            client.caret = round % 3
+            time += 1.5
+        }
+        #expect(!composer.gaveUpDirectMode)
+        #expect(composer.mode == .direct)
+    }
+
+    @Test func aTerminalFallsBackToItsOwnMode() {
+        let client = FakeClient()
+        client.reportsSelection = false
+        client.isTerminal = true
+        var composer = Composer(mode: .direct)
+        composer.fallbackMode = .terminal
+        send("vieetj\n", to: &composer, client)
+        #expect(composer.mode == .terminal)
+        #expect(client.text == "việt\n")
+    }
+
+    @Test(arguments: OutputMode.allCases)
+    func aWordCanBeLeftAsItWasTyped(mode: OutputMode) {
+        let cases: [(String, String)] = [
+            // Spelled like Vietnamese words, meant as English ones.
+            ("as\u{1} of\u{1} ", "as of "),
+            // The rest of the word is left alone too, and the next word is Vietnamese again.
+            ("mos\u{1}t vieetj ", "most việt "),
+            ("vieetj\u{1}s as ", "vieetjs á "),
+            // With no word being typed the key does nothing.
+            ("\u{1}as \u{1}as ", "á á "),
+            // Backspace stays inside the plain word.
+            ("as\u{1}s\u{8}k ", "ask "),
+            ("ddi\u{1}ff0 ", "ddiff0 "),
+        ]
+        for (keys, expected) in cases {
+            let client = FakeClient()
+            client.isTerminal = mode == .terminal
+            var composer = Composer(mode: mode)
+            send(keys, to: &composer, client)
+            #expect(client.display == expected, "\(keys)")
+        }
+    }
+
+    @Test func aPlainWordEndsWhereTheCaretLeavesIt() {
+        for mode in [OutputMode.direct, .composition] {
+            let client = FakeClient("xin chao ")
+            var composer = Composer(mode: mode)
+            send("as\u{1}", to: &composer, client)
+            #expect(client.display == "xin chao as")
+            // The mouse puts the caret at the start; the word typed there is a new one.
+            client.caret = 0
+            send("as ", to: &composer, client)
+            #expect(client.text == "á xin chao as", "\(mode)")
+        }
+    }
+
+    @Test func aWordPickedUpFromTheDocumentIsLeftAsItIs() {
+        let client = FakeClient("toi")
+        var composer = Composer(mode: .direct)
+        send("s", to: &composer, client)
+        #expect(client.text == "tói")
+        // Its keys are not known, so there is nothing to turn it back into.
+        send("\u{1}s ", to: &composer, client)
+        #expect(client.text == "tóis ")
+    }
+
+    @Test func lettersTypedAfterAForeignWordStayPlain() {
+        // The caret was put at the end of a word that is not Vietnamese; what is typed belongs to it.
+        let client = FakeClient("window")
+        var composer = Composer(mode: .direct)
+        send("as ", to: &composer, client)
+        #expect(client.text == "windowas ")
+        // The next word is a new one.
+        send("as ", to: &composer, client)
+        #expect(client.text == "windowas á ")
+    }
+
+    @Test func aWordThatStopsBeingVietnameseIsNotRearranged() {
+        // Return in a one-line field adds nothing, so the next word runs into the last one.
+        let client = FakeClient("chào")
+        var composer = Composer(mode: .direct)
+        send("banj ", to: &composer, client)
+        #expect(client.text == "chàobanj ")
+    }
+
+    @Test func lettersTypedInsideAWordStayPlain() {
+        let client = FakeClient("hello")
+        client.caret = 3
+        var composer = Composer(mode: .direct)
+        send("as", to: &composer, client)
+        #expect(client.text == "helaslo")
+    }
+
+    @Test func aWordContinuedAfterComingBackToItKeepsItsTone() {
+        let client = FakeClient("hoà")
+        var composer = Composer(mode: .direct)
+        send("n ", to: &composer, client)
+        #expect(client.text == "hoàn ")
+        let old = FakeClient("hòa")
+        var oldStyle = Composer(mode: .direct)
+        oldStyle.engine.config.modernTonePlacement = false
+        send("n ", to: &oldStyle, old)
+        #expect(old.text == "hoàn ")
+    }
+
+    @Test func aWordStartsFromNothingWhereTheSurroundingTextIsNotBelieved() {
+        // A chat box that the page emptied still reports the message just sent.
+        let client = FakeClient("xin chào")
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        send("tooi ", to: &composer, client)
+        #expect(client.text == "xin chàotôi ")
+        // What the composer wrote itself is still read back before it is changed.
+        client.caret = 0
+        send("s", to: &composer, client)
+        #expect(client.text == "sxin chàotôi ")
+    }
+}

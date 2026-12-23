@@ -1,0 +1,34 @@
+import Cocoa
+import InputMethodKit
+import VieTyperCore
+
+/// The application that has the keyboard, as InputMethodKit hands it over.
+struct IMKClient: TextClient {
+    let client: IMKTextInput
+
+    private static let nowhere = NSRange(location: NSNotFound, length: NSNotFound)
+
+    func selection() -> TextSpan? {
+        let range = client.selectedRange()
+        guard range.location != NSNotFound else { return nil }
+        return TextSpan(location: range.location, length: range.length)
+    }
+
+    func text(in range: TextSpan) -> String? {
+        client.attributedSubstring(from: NSRange(location: range.location, length: range.length))?.string
+    }
+
+    func insert(_ text: String, replacing range: TextSpan?) {
+        let target = range.map { NSRange(location: $0.location, length: $0.length) } ?? IMKClient.nowhere
+        client.insertText(text, replacementRange: target)
+    }
+
+    func setComposition(_ text: String) {
+        // The system decides how a composition is drawn: whatever style is sent, the application
+        // receives its own underline. So nothing is asked for.
+        client.setMarkedText(
+            text,
+            selectionRange: NSRange(location: text.utf16.count, length: 0),
+            replacementRange: IMKClient.nowhere)
+    }
+}

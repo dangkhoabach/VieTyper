@@ -1,0 +1,537 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1368F63EEEB55AFC60E29EE5 /* VieTyperCore in Frameworks */ = {isa = PBXBuildFile; productRef = E1EB23302E0A9919913BEEAF /* VieTyperCore */; };
+		71EBBD4A5FD0DDC1BD98E27C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 0BF5E112A32176B6BFD33090 /* Sparkle */; };
+		6CDBDF95818B366683925ADF /* VieTyperCore in Frameworks */ = {isa = PBXBuildFile; productRef = 793937AFD749C37C3C2FB1A7 /* VieTyperCore */; };
+		1D930B0FC89DA2EBB533F31C /* VieTyperIM.app in Embed Input Method */ = {isa = PBXBuildFile; fileRef = A3B9BE85DCDE66A715A1D911 /* VieTyperIM.app */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E7AD2A163A7833CB11B2BA9A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3CF92D32E5C5A22CDC3CB9A1;
+			remoteInfo = VieTyperApp;
+		};
+		529715EE8B6E07881DC02A9D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7578C1BD5237F2D19C894F62;
+			remoteInfo = VieTyperIM;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2445746D61D14C070BA4F7AF /* Embed Input Method */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "Contents/Library/Input Methods";
+			dstSubfolderSpec = 1;
+			files = (
+				1D930B0FC89DA2EBB533F31C /* VieTyperIM.app in Embed Input Method */,
+			);
+			name = "Embed Input Method";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		2DB6CEBC499506DC24CD8092 /* VieTyperAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VieTyperAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		588CB34AE98642743F765983 /* VieTyper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VieTyper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A3B9BE85DCDE66A715A1D911 /* VieTyperIM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VieTyperIM.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C42BB01B3D0F630C252977EB /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		12EAB254F82D008646E8A3D5 /* Exceptions for "VieTyperApp" folder in "VieTyperApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 3CF92D32E5C5A22CDC3CB9A1 /* VieTyperApp */;
+		};
+		7AF98F25C08AA47042692617 /* Exceptions for "VieTyperIM" folder in "VieTyperIM" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7578C1BD5237F2D19C894F62 /* VieTyperIM */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		56A1B566039BA486F2D6DC66 /* VieTyperApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				12EAB254F82D008646E8A3D5 /* Exceptions for "VieTyperApp" folder in "VieTyperApp" target */,
+			);
+			path = VieTyperApp;
+			sourceTree = "<group>";
+		};
+		E929ED5A52C0B197885CB451 /* VieTyperIM */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7AF98F25C08AA47042692617 /* Exceptions for "VieTyperIM" folder in "VieTyperIM" target */,
+			);
+			path = VieTyperIM;
+			sourceTree = "<group>";
+		};
+		092DEE1B9E766B1416E25C03 /* VieTyperAppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VieTyperAppTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		265B72C5D0F960412D3F2590 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E503B88588DB8CA2F5F9AD82 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1368F63EEEB55AFC60E29EE5 /* VieTyperCore in Frameworks */,
+				71EBBD4A5FD0DDC1BD98E27C /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8EB679923FCD29830F2F8D8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6CDBDF95818B366683925ADF /* VieTyperCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		8C4FDD7B635240BD562EBB49 = {
+			isa = PBXGroup;
+			children = (
+				C42BB01B3D0F630C252977EB /* Local.xcconfig */,
+				56A1B566039BA486F2D6DC66 /* VieTyperApp */,
+				E929ED5A52C0B197885CB451 /* VieTyperIM */,
+				092DEE1B9E766B1416E25C03 /* VieTyperAppTests */,
+				86024CAD1E83101D97359D73 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				588CB34AE98642743F765983 /* VieTyper.app */,
+				A3B9BE85DCDE66A715A1D911 /* VieTyperIM.app */,
+				2DB6CEBC499506DC24CD8092 /* VieTyperAppTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		956A38893B0ADC988E591F95 /* VieTyperAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 97E8AC1EAE8B59D58BE5CFFE /* Build configuration list for PBXNativeTarget "VieTyperAppTests" */;
+			buildPhases = (
+				5B4D7BF354F21CEB3461A8BA /* Sources */,
+				265B72C5D0F960412D3F2590 /* Frameworks */,
+				6035EFC1AD4C8711FFFD65B8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DF209D896B0583A7D727F293 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				092DEE1B9E766B1416E25C03 /* VieTyperAppTests */,
+			);
+			name = VieTyperAppTests;
+			packageProductDependencies = (
+			);
+			productName = VieTyperAppTests;
+			productReference = 2DB6CEBC499506DC24CD8092 /* VieTyperAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		3CF92D32E5C5A22CDC3CB9A1 /* VieTyperApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 455997FE9F551E7131DAE761 /* Build configuration list for PBXNativeTarget "VieTyperApp" */;
+			buildPhases = (
+				CED1D8C2A711E64B3FA38062 /* Sources */,
+				E503B88588DB8CA2F5F9AD82 /* Frameworks */,
+				B90248296684F4B9D9A7FA70 /* Resources */,
+				2445746D61D14C070BA4F7AF /* Embed Input Method */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C3B37365B78EDD231F9553DF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				56A1B566039BA486F2D6DC66 /* VieTyperApp */,
+			);
+			name = VieTyperApp;
+			packageProductDependencies = (
+				E1EB23302E0A9919913BEEAF /* VieTyperCore */,
+				0BF5E112A32176B6BFD33090 /* Sparkle */,
+			);
+			productName = VieTyperApp;
+			productReference = 588CB34AE98642743F765983 /* VieTyper.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7578C1BD5237F2D19C894F62 /* VieTyperIM */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 50BE7272C242694063E54570 /* Build configuration list for PBXNativeTarget "VieTyperIM" */;
+			buildPhases = (
+				C67FEE5BEEE65C68A0386411 /* Sources */,
+				F8EB679923FCD29830F2F8D8 /* Frameworks */,
+				0CDD39D3EBE618B8988CB2E4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E929ED5A52C0B197885CB451 /* VieTyperIM */,
+			);
+			name = VieTyperIM;
+			packageProductDependencies = (
+				793937AFD749C37C3C2FB1A7 /* VieTyperCore */,
+			);
+			productName = VieTyperIM;
+			productReference = A3B9BE85DCDE66A715A1D911 /* VieTyperIM.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+			};
+			buildConfigurationList = 9E46753F7FB30AFEC4F4CD75 /* Build configuration list for PBXProject "VieTyper" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				vi,
+			);
+			mainGroup = 8C4FDD7B635240BD562EBB49;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F45FDBF94F63A717DF2F3E8B /* XCRemoteSwiftPackageReference "Sparkle" */,
+				522AFA12D8E4B81031E98D15 /* XCLocalSwiftPackageReference "VieTyperCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3CF92D32E5C5A22CDC3CB9A1 /* VieTyperApp */,
+				7578C1BD5237F2D19C894F62 /* VieTyperIM */,
+				956A38893B0ADC988E591F95 /* VieTyperAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6035EFC1AD4C8711FFFD65B8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B90248296684F4B9D9A7FA70 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0CDD39D3EBE618B8988CB2E4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5B4D7BF354F21CEB3461A8BA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CED1D8C2A711E64B3FA38062 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C67FEE5BEEE65C68A0386411 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DF209D896B0583A7D727F293 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3CF92D32E5C5A22CDC3CB9A1 /* VieTyperApp */;
+			targetProxy = E7AD2A163A7833CB11B2BA9A /* PBXContainerItemProxy */;
+		};
+		C3B37365B78EDD231F9553DF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7578C1BD5237F2D19C894F62 /* VieTyperIM */;
+			targetProxy = 529715EE8B6E07881DC02A9D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E59047DDF7144BA57DB5F654 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C42BB01B3D0F630C252977EB /* Local.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E35F8313DC47B3F7EA4D9B5A /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C42BB01B3D0F630C252977EB /* Local.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		1E5319B5939165A563FDF057 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.vietyper.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VieTyper.app/Contents/MacOS/VieTyper";
+			};
+			name = Debug;
+		};
+		CCCF20B535F81D12EDF4AAF7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = VieTyperApp/VieTyperApp.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = VieTyperApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.vietyper;
+				PRODUCT_NAME = VieTyper;
+			};
+			name = Debug;
+		};
+		640121653E90CACD27F742E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = VieTyperIM/VieTyperIM.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = VieTyperIM/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.inputmethod.vietyper;
+				PRODUCT_NAME = VieTyperIM;
+			};
+			name = Debug;
+		};
+		A926371B0E3416674916D215 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.vietyper.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VieTyper.app/Contents/MacOS/VieTyper";
+			};
+			name = Release;
+		};
+		801ECA245589F8B937647DE4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = VieTyperApp/VieTyperApp.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = VieTyperApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.vietyper;
+				PRODUCT_NAME = VieTyper;
+			};
+			name = Release;
+		};
+		E603218848A6961DE08B4CE7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = VieTyperIM/VieTyperIM.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = VieTyperIM/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.inputmethod.vietyper;
+				PRODUCT_NAME = VieTyperIM;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9E46753F7FB30AFEC4F4CD75 /* Build configuration list for PBXProject "VieTyper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E59047DDF7144BA57DB5F654 /* Debug */,
+				E35F8313DC47B3F7EA4D9B5A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		455997FE9F551E7131DAE761 /* Build configuration list for PBXNativeTarget "VieTyperApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CCCF20B535F81D12EDF4AAF7 /* Debug */,
+				801ECA245589F8B937647DE4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		50BE7272C242694063E54570 /* Build configuration list for PBXNativeTarget "VieTyperIM" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				640121653E90CACD27F742E7 /* Debug */,
+				E603218848A6961DE08B4CE7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		97E8AC1EAE8B59D58BE5CFFE /* Build configuration list for PBXNativeTarget "VieTyperAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1E5319B5939165A563FDF057 /* Debug */,
+				A926371B0E3416674916D215 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		522AFA12D8E4B81031E98D15 /* XCLocalSwiftPackageReference "VieTyperCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = VieTyperCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F45FDBF94F63A717DF2F3E8B /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E1EB23302E0A9919913BEEAF /* VieTyperCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VieTyperCore;
+		};
+		793937AFD749C37C3C2FB1A7 /* VieTyperCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VieTyperCore;
+		};
+		0BF5E112A32176B6BFD33090 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F45FDBF94F63A717DF2F3E8B /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

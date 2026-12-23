@@ -1,0 +1,1802 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A finished word that is not Vietnamese goes back to the keys you typed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ gõ xong mà không phải tiếng Việt sẽ trở lại đúng các phím bạn đã gõ."
+          }
+        }
+      }
+    },
+    "A shortcut has 32 letters at most." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ gõ tắt dài tối đa 32 chữ cái."
+          }
+        }
+      }
+    },
+    "A shortcut is one word of letters, with no spaces, digits or punctuation." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ gõ tắt là một từ chỉ gồm chữ cái, không có dấu cách, chữ số hay dấu câu."
+          }
+        }
+      }
+    },
+    "A tone or mark key typed right after a word changes that word." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím dấu gõ ngay sau một từ sẽ sửa từ đó."
+          }
+        }
+      }
+    },
+    "A w on its own stays w. Type a key twice to get the plain letters back." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ w đứng riêng vẫn là w. Gõ phím dấu hai lần để lấy lại chữ chưa có dấu."
+          }
+        }
+      }
+    },
+    "A w on its own types ư. Type a key twice to get the plain letters back." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ w đứng riêng thành ư. Gõ phím dấu hai lần để lấy lại chữ chưa có dấu."
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giới thiệu"
+          }
+        }
+      }
+    },
+    "About VieTyper" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About VieTyper"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giới thiệu VieTyper"
+          }
+        }
+      }
+    },
+    "Add App" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm ứng dụng"
+          }
+        }
+      }
+    },
+    "Add Shortcut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm gõ tắt"
+          }
+        }
+      }
+    },
+    "Add These Two" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm hai mục này"
+          }
+        }
+      }
+    },
+    "Added %lld, updated %lld, skipped %lld lines." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã thêm %1$lld, cập nhật %2$lld, bỏ qua %3$lld dòng."
+          }
+        }
+      }
+    },
+    "Adds VieTyper to your list of input sources." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm VieTyper vào danh sách nguồn đầu vào của bạn."
+          }
+        }
+      }
+    },
+    "An app without a rule follows the switch above and gets the Automatic typing mode." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng chưa có quy tắc sẽ theo công tắc ở trên và dùng chế độ gõ Tự động."
+          }
+        }
+      }
+    },
+    "Another input source is in use" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng nguồn đầu vào khác"
+          }
+        }
+      }
+    },
+    "App rules" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quy tắc theo ứng dụng"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giao diện"
+          }
+        }
+      }
+    },
+    "Apps" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng"
+          }
+        }
+      }
+    },
+    "As last used" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Như lần trước"
+          }
+        }
+      }
+    },
+    "As Underlined, and Return, Tab, Esc and Control keys still reach the program in the terminal." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Như Gạch chân, và các phím Return, Tab, Esc, Control vẫn tới được chương trình trong terminal."
+          }
+        }
+      }
+    },
+    "Ask the dictionary about doubled keys" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tra từ điển khi gõ lặp phím"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "Check for updates automatically" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động kiểm tra cập nhật"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra cập nhật…"
+          }
+        }
+      }
+    },
+    "Check Now" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra ngay"
+          }
+        }
+      }
+    },
+    "Check spelling" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra chính tả"
+          }
+        }
+      }
+    },
+    "Choose a list of shortcuts: one a line, a tab between the shortcut and its text." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn tệp danh sách gõ tắt: mỗi dòng một mục, giữa từ gõ tắt và nội dung là một dấu tab."
+          }
+        }
+      }
+    },
+    "Choose an App…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn ứng dụng…"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá"
+          }
+        }
+      }
+    },
+    "Click here and type" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm vào đây rồi gõ"
+          }
+        }
+      }
+    },
+    "Command (⌘)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command (⌘)"
+          }
+        }
+      }
+    },
+    "Control (⌃)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control (⌃)"
+          }
+        }
+      }
+    },
+    "Copies the input method into the Input Methods folder of your Library." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chép bộ gõ vào thư mục Input Methods trong Library của bạn."
+          }
+        }
+      }
+    },
+    "Customize" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuỳ chỉnh"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tối"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá"
+          }
+        }
+      }
+    },
+    "Delete the shortcut “%@”?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá gõ tắt “%@”?"
+          }
+        }
+      }
+    },
+    "Delete…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá…"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
+        }
+      }
+    },
+    "Each key changes the word right in the text. Nothing is underlined." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi phím sửa từ ngay trong văn bản. Không có gạch chân."
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa"
+          }
+        }
+      }
+    },
+    "Edit a word already typed" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa từ đã gõ xong"
+          }
+        }
+      }
+    },
+    "Edit Text Shortcut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa gõ tắt"
+          }
+        }
+      }
+    },
+    "English" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếng Anh"
+          }
+        }
+      }
+    },
+    "Export…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xuất…"
+          }
+        }
+      }
+    },
+    "For example" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ví dụ"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chung"
+          }
+        }
+      }
+    },
+    "Import…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập…"
+          }
+        }
+      }
+    },
+    "In place" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tại chỗ"
+          }
+        }
+      }
+    },
+    "In place everywhere but in terminals. VieTyper changes to Underlined by itself in an app where In place does not work." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tại chỗ ở mọi nơi trừ terminal. VieTyper tự chuyển sang Gạch chân trong ứng dụng mà Tại chỗ không chạy được."
+          }
+        }
+      }
+    },
+    "In use" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng"
+          }
+        }
+      }
+    },
+    "Input Method" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ gõ"
+          }
+        }
+      }
+    },
+    "Input method" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ gõ"
+          }
+        }
+      }
+    },
+    "Install" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt"
+          }
+        }
+      }
+    },
+    "Install Input Method" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài bộ gõ"
+          }
+        }
+      }
+    },
+    "Install the input method to type Vietnamese in every app. It needs no permission." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài bộ gõ để gõ tiếng Việt trong mọi ứng dụng. Không cần cấp quyền nào."
+          }
+        }
+      }
+    },
+    "Its text “%@” is deleted with it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nội dung “%@” cũng bị xoá theo."
+          }
+        }
+      }
+    },
+    "Keys" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím tắt"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngôn ngữ"
+          }
+        }
+      }
+    },
+    "Leave a word as typed" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để nguyên từ như đã gõ"
+          }
+        }
+      }
+    },
+    "Let f, j, w and z start a word" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép f, j, w, z đứng đầu từ"
+          }
+        }
+      }
+    },
+    "Letters" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ cái"
+          }
+        }
+      }
+    },
+    "Licenses…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giấy phép…"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sáng"
+          }
+        }
+      }
+    },
+    "macOS did not switch to VieTyper. Choose it from the input menu in the menu bar." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS chưa chuyển sang VieTyper. Hãy chọn nó từ menu đầu vào trên thanh menu."
+          }
+        }
+      }
+    },
+    "macOS did not turn VieTyper on. Add it in System Settings › Keyboard › Input Sources." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS chưa bật VieTyper. Hãy thêm nó trong Cài đặt Hệ thống › Bàn phím › Nguồn đầu vào."
+          }
+        }
+      }
+    },
+    "Makes VieTyper the input source in use. You can also choose it from the input menu in the menu bar." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang dùng VieTyper làm nguồn đầu vào. Bạn cũng có thể chọn nó từ menu đầu vào trên thanh menu."
+          }
+        }
+      }
+    },
+    "Marks and tones go only where Vietnamese spelling allows them." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ bỏ dấu ở nơi chính tả tiếng Việt cho phép."
+          }
+        }
+      }
+    },
+    "Match capitals exactly" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phân biệt chữ hoa, chữ thường"
+          }
+        }
+      }
+    },
+    "New Text Shortcut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ tắt mới"
+          }
+        }
+      }
+    },
+    "No Accessibility or Input Monitoring permission" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không cần quyền Trợ năng hay Giám sát đầu vào"
+          }
+        }
+      }
+    },
+    "No rules yet" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có quy tắc nào"
+          }
+        }
+      }
+    },
+    "No shortcut matches “%@”." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có gõ tắt nào khớp “%@”."
+          }
+        }
+      }
+    },
+    "No shortcut was found in that file." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy gõ tắt nào trong tệp đó."
+          }
+        }
+      }
+    },
+    "No text shortcuts yet" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có gõ tắt nào"
+          }
+        }
+      }
+    },
+    "no tone" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bỏ dấu"
+          }
+        }
+      }
+    },
+    "Not done yet" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa xong"
+          }
+        }
+      }
+    },
+    "Not in use" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa dùng"
+          }
+        }
+      }
+    },
+    "Not installed" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa cài"
+          }
+        }
+      }
+    },
+    "Nothing you type is stored or sent" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lưu, không gửi đi bất cứ thứ gì bạn gõ"
+          }
+        }
+      }
+    },
+    "Of this app and its menu bar panel." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Của ứng dụng này và bảng trên thanh menu."
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt"
+          }
+        }
+      }
+    },
+    "Off: one choice for every app. On: each app comes back the way you left it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt: một lựa chọn chung cho mọi ứng dụng. Bật: mỗi ứng dụng trở lại đúng như lúc bạn rời nó."
+          }
+        }
+      }
+    },
+    "Off: “vn”, “Vn” and “VN” all work, and the text follows their capitals." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt: “vn”, “Vn” và “VN” đều dùng được, nội dung viết hoa theo cách bạn gõ."
+          }
+        }
+      }
+    },
+    "Once a day. Off: updates happen only when you ask for them." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi ngày một lần. Tắt: chỉ cập nhật khi bạn yêu cầu."
+          }
+        }
+      }
+    },
+    "One word of letters. It is replaced when the word ends." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một từ chỉ gồm chữ cái. Từ được thay khi bạn gõ xong từ đó."
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khi đăng nhập"
+          }
+        }
+      }
+    },
+    "Open Releases" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở trang phát hành"
+          }
+        }
+      }
+    },
+    "Option (⌥)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option (⌥)"
+          }
+        }
+      }
+    },
+    "Options" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuỳ chọn"
+          }
+        }
+      }
+    },
+    "Press it in any app to go between Vietnamese and English." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm trong bất kỳ ứng dụng nào để chuyển giữa tiếng Việt và tiếng Anh."
+          }
+        }
+      }
+    },
+    "Press keys…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm phím…"
+          }
+        }
+      }
+    },
+    "Press the keys, then let go. Esc cancels." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm các phím rồi thả ra. Esc để hủy."
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền riêng tư"
+          }
+        }
+      }
+    },
+    "Quit VieTyper" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoát VieTyper"
+          }
+        }
+      }
+    },
+    "Record…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi phím…"
+          }
+        }
+      }
+    },
+    "Released %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phát hành %@"
+          }
+        }
+      }
+    },
+    "Remember Vietnamese or English for each app" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhớ tiếng Việt hay tiếng Anh cho từng ứng dụng"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ"
+          }
+        }
+      }
+    },
+    "Remove Input Method…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ bộ gõ…"
+          }
+        }
+      }
+    },
+    "Remove the input method?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ bộ gõ?"
+          }
+        }
+      }
+    },
+    "Remove the rule for %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ quy tắc của %@"
+          }
+        }
+      }
+    },
+    "Restore words that are not Vietnamese" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục từ không phải tiếng Việt"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm"
+          }
+        }
+      }
+    },
+    "Select" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt…"
+          }
+        }
+      }
+    },
+    "Setup" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết lập"
+          }
+        }
+      }
+    },
+    "Shortcut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ gõ tắt"
+          }
+        }
+      }
+    },
+    "Show VieTyper" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện VieTyper"
+          }
+        }
+      }
+    },
+    "Simple Telex" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telex đơn giản"
+          }
+        }
+      }
+    },
+    "Space" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu cách"
+          }
+        }
+      }
+    },
+    "Switch here or from the menu bar." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển ở đây hoặc từ thanh menu."
+          }
+        }
+      }
+    },
+    "Switch to English" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang tiếng Anh"
+          }
+        }
+      }
+    },
+    "Switch to Vietnamese" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang tiếng Việt"
+          }
+        }
+      }
+    },
+    "Switch to VieTyper" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang VieTyper"
+          }
+        }
+      }
+    },
+    "Switch to VieTyper here, or choose it from the input menu in the menu bar." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang VieTyper tại đây, hoặc chọn nó từ menu đầu vào trên thanh menu."
+          }
+        }
+      }
+    },
+    "Switch with" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển bằng"
+          }
+        }
+      }
+    },
+    "Switch with a shortcut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển bằng phím tắt"
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hệ thống"
+          }
+        }
+      }
+    },
+    "Tap this key alone while typing a word to turn it back into the keys you pressed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn riêng phím này khi đang gõ một từ để trả từ đó về đúng các phím đã bấm."
+          }
+        }
+      }
+    },
+    "Tells “issue” from “isue” with the English dictionary of your Mac." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phân biệt “issue” với “isue” bằng từ điển tiếng Anh của máy Mac."
+          }
+        }
+      }
+    },
+    "Terminal" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nội dung"
+          }
+        }
+      }
+    },
+    "Text Shortcuts" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ tắt"
+          }
+        }
+      }
+    },
+    "Text shortcuts" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ tắt"
+          }
+        }
+      }
+    },
+    "That file could not be read as text." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được tệp đó dưới dạng văn bản."
+          }
+        }
+      }
+    },
+    "The keys you type go through VieTyper now." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các phím bạn gõ hiện đi qua VieTyper."
+          }
+        }
+      }
+    },
+    "The new style writes hoà and thuý. The old style writes hòa and thúy." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểu mới viết hoà, thuý. Kiểu cũ viết hòa, thúy."
+          }
+        }
+      }
+    },
+    "The word stays underlined until it ends. For apps that do not let their text be read back." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ được gạch chân cho tới khi gõ xong. Dành cho ứng dụng không cho đọc lại văn bản của nó."
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sáng tối"
+          }
+        }
+      }
+    },
+    "There is already a shortcut with these letters." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã có gõ tắt dùng các chữ này."
+          }
+        }
+      }
+    },
+    "This build has no update address, so it cannot check for updates. New versions are on GitHub." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản dựng này không có địa chỉ cập nhật nên không tự kiểm tra được. Bản mới có trên GitHub."
+          }
+        }
+      }
+    },
+    "This copy of VieTyper has no input method inside. Download VieTyper again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản VieTyper này không kèm bộ gõ. Hãy tải lại VieTyper."
+          }
+        }
+      }
+    },
+    "This deletes VieTyperIM.app from the Input Methods folder of your Library and takes VieTyper out of your input sources. Your settings, your text shortcuts and this app stay." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thao tác này xoá VieTyperIM.app khỏi thư mục Input Methods trong Library của bạn và bỏ VieTyper khỏi danh sách nguồn đầu vào. Cài đặt, danh sách gõ tắt và ứng dụng này vẫn còn."
+          }
+        }
+      }
+    },
+    "Tone mark position" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vị trí dấu thanh"
+          }
+        }
+      }
+    },
+    "Tones" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu thanh"
+          }
+        }
+      }
+    },
+    "Try it" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ thử"
+          }
+        }
+      }
+    },
+    "Try typing Vietnamese here" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ thử tiếng Việt tại đây"
+          }
+        }
+      }
+    },
+    "Turn On" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật"
+          }
+        }
+      }
+    },
+    "Turn on" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật"
+          }
+        }
+      }
+    },
+    "Two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ hai phím ⌃ ⌥ ⇧ ⌘ trở lên, hoặc một phím đi cùng ⌃, ⌥ hay ⌘."
+          }
+        }
+      }
+    },
+    "Two to start with:" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai mục để bắt đầu:"
+          }
+        }
+      }
+    },
+    "Type a shortcut, then Space, Return or a punctuation mark, and its text is written instead." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ từ gõ tắt rồi dấu cách, Return hoặc dấu câu, nội dung của nó sẽ được viết thay vào."
+          }
+        }
+      }
+    },
+    "Type the digit after the letters. Type it twice to get the digit itself." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ chữ số sau các chữ cái. Gõ hai lần để lấy chính chữ số đó."
+          }
+        }
+      }
+    },
+    "Type the next word. Return starts over." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ từ tiếp theo. Return để gõ lại từ đầu."
+          }
+        }
+      }
+    },
+    "Type the shortcut." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy nhập từ gõ tắt."
+          }
+        }
+      }
+    },
+    "Type the text the shortcut stands for." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy nhập nội dung mà từ gõ tắt thay cho."
+          }
+        }
+      }
+    },
+    "Type Vietnamese on your Mac, in every app." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ tiếng Việt trên Mac, trong mọi ứng dụng."
+          }
+        }
+      }
+    },
+    "Typed by VieTyper's own engine, whatever input source is in use. Nothing typed here is kept." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do chính lõi gõ của VieTyper xử lý, dù đang dùng nguồn đầu vào nào. Những gì gõ ở đây không được lưu lại."
+          }
+        }
+      }
+    },
+    "Typing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ"
+          }
+        }
+      }
+    },
+    "Typing English" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang gõ tiếng Anh"
+          }
+        }
+      }
+    },
+    "Typing method" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểu gõ"
+          }
+        }
+      }
+    },
+    "Typing mode" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ gõ"
+          }
+        }
+      }
+    },
+    "Typing modes" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các chế độ gõ"
+          }
+        }
+      }
+    },
+    "Typing Vietnamese" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang gõ tiếng Việt"
+          }
+        }
+      }
+    },
+    "Typing Vietnamese with VieTyper stops when the input method is removed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ bộ gõ thì không gõ tiếng Việt bằng VieTyper được nữa."
+          }
+        }
+      }
+    },
+    "Underlined" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gạch chân"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
+          }
+        }
+      }
+    },
+    "Use text shortcuts" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng gõ tắt"
+          }
+        }
+      }
+    },
+    "Use two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy dùng từ hai phím ⌃ ⌥ ⇧ ⌘ trở lên, hoặc một phím đi cùng ⌃, ⌥ hay ⌘."
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản %@"
+          }
+        }
+      }
+    },
+    "Version %@ is installed. This app carries version %@." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang cài phiên bản %1$@. Ứng dụng này kèm phiên bản %2$@."
+          }
+        }
+      }
+    },
+    "Version %@, in the Input Methods folder of your Library." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản %@, trong thư mục Input Methods của Library."
+          }
+        }
+      }
+    },
+    "Vietnamese" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếng Việt"
+          }
+        }
+      }
+    },
+    "Vietnamese and English" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếng Việt và tiếng Anh"
+          }
+        }
+      }
+    },
+    "VieTyper is an input source of macOS. The system hands it the keys of the text field you are typing in, and no others." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VieTyper là một nguồn đầu vào của macOS. Hệ thống chỉ chuyển cho nó các phím của ô văn bản bạn đang gõ, không gì khác."
+          }
+        }
+      }
+    },
+    "VieTyper is in use" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng VieTyper"
+          }
+        }
+      }
+    },
+    "VieTyper is in your list of input sources." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VieTyper đã có trong danh sách nguồn đầu vào."
+          }
+        }
+      }
+    },
+    "VieTyper is not installed yet" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa cài VieTyper"
+          }
+        }
+      }
+    },
+    "VieTyper waits in the menu bar. Typing works whether or not this app is open." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VieTyper chờ trên thanh menu. Gõ tiếng Việt vẫn chạy dù ứng dụng này có mở hay không."
+          }
+        }
+      }
+    },
+    "Waiting for the input method to answer." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ bộ gõ trả lời."
+          }
+        }
+      }
+    },
+    "Waiting for your approval in System Settings › General › Login Items." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ bạn cho phép trong Cài đặt Hệ thống › Cài đặt chung › Mục đăng nhập."
+          }
+        }
+      }
+    },
+    "Website" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trang web"
+          }
+        }
+      }
+    },
+    "Words that start with these letters take marks and tones too." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ bắt đầu bằng các chữ này cũng bỏ dấu được."
+          }
+        }
+      }
+    },
+    "Your settings and text shortcuts stay in a file on this Mac. The only connection VieTyper makes is to look for its own updates." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt và danh sách gõ tắt nằm trong một tệp trên máy Mac này. Kết nối duy nhất của VieTyper là để tìm bản cập nhật của chính nó."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

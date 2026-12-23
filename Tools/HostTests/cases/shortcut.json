@@ -1,0 +1,6 @@
+[
+ {"keys": "as <tap ctrl-shift>as <tap ctrl-shift>as ", "expect": "á as á "},
+ {"keys": "vieejt <tap shift-ctrl>vieejt <tap ctrl-shift>vieejt ", "expect": "việt vieejt việt "},
+ {"keys": "as <tap ctrl>as <tap shift>as ", "expect": "á á á "},
+ {"keys": "tooi<ctrl-shift-left><tap ctrl-shift><tap ctrl-shift>", "expect": "tôi"}
+]

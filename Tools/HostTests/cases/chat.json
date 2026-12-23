@@ -1,0 +1,8 @@
+[
+ {"keys": "xin chaof<ret>tooi ddi ", "expect": "xin chào|tôi đi "},
+ {"keys": "chaof<ret>as ", "expect": "chào|á "},
+ {"keys": "vieejt<ret>nam<ret>vieejt ", "expect": "việt|nam|việt "},
+ {"keys": "window<ret>tieesng ", "expect": "window|tiếng "},
+ {"keys": "banj<ret>ddi ddaau ", "expect": "bạn|đi đâu "},
+ {"keys": "ch<ret>af ", "expect": "ch|à "}
+]
