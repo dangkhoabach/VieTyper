@@ -131,7 +131,7 @@ public struct Engine: Sendable {
         case "z": done = removeTone(key)
         case "a", "e", "o": done = setCircumflex(on: [lower], key)
         case "w": done = setHornOrBreve([.breve, .horn], key) || typeLoneW(key)
-        case "d": done = setStroke(key, anywhere: false)
+        case "d": done = setStroke(key)
         default: done = false
         }
         if !done { append(key) }
@@ -153,7 +153,7 @@ public struct Engine: Sendable {
         case "6": return setCircumflex(on: ["a", "e", "o"], key)
         case "7": return setHornOrBreve([.horn], key)
         case "8": return setHornOrBreve([.breve], key)
-        case "9": return setStroke(key, anywhere: true)
+        case "9": return setStroke(key)
         default: return false
         }
     }
@@ -400,6 +400,15 @@ public struct Engine: Sendable {
             keys.append((key, changed))
             return true
         }
+        // The "o" of "ưo" took its horn by itself when the next letter came. The key typed for
+        // it afterwards is that horn's own key, not a second one taking it back: thuwongw is thương.
+        if marks.contains(.horn), keysAreKnown,
+           let owed = vowels.first(where: { index in
+               letters[index].marked == "ơ" && keys.filter { $0.owner == index }.count == 1
+           }) {
+            keys.append((key, owed))
+            return true
+        }
         let marked = vowels.filter { marks.contains(letters[$0].mark) && !letters[$0].fromLoneW }
         guard !marked.isEmpty else { return false }
         return takeBack(key) { engine in
@@ -421,10 +430,15 @@ public struct Engine: Sendable {
         return true
     }
 
-    private mutating func setStroke(_ key: Character, anywhere: Bool) -> Bool {
-        guard let first = letters.first, first.base == "d", anywhere || letters.count == 1 else { return false }
+    /// The key makes the "d" that begins the word a "đ", wherever in the word it is typed:
+    /// dduowcj, duowcjd and duocdwj are all được.
+    private mutating func setStroke(_ key: Character) -> Bool {
+        guard let first = letters.first, first.base == "d" else { return false }
         if first.mark == .stroke { return takeBack(key) { $0.letters[0].mark = .none } }
-        letters[0].mark = .stroke
+        var candidate = letters
+        candidate[0].mark = .stroke
+        guard couldBeSyllable(candidate) else { return false }
+        letters = candidate
         keys.append((key, 0))
         return true
     }

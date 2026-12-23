@@ -30,18 +30,17 @@ import Testing
     struct Keys {
         let marks: [Character: String]
         let tones: [Tone: String]
-        let strokeAnywhere: Bool
         /// One key marks both vowels of "ươ".
         let pairKey: String
 
         static let telex = Keys(
             marks: ["â": "a", "ă": "w", "ê": "e", "ô": "o", "ơ": "w", "ư": "w", "đ": "d"],
             tones: [.none: "", .acute: "s", .grave: "f", .hook: "r", .tilde: "x", .dot: "j"],
-            strokeAnywhere: false, pairKey: "w")
+            pairKey: "w")
         static let vni = Keys(
             marks: ["â": "6", "ă": "8", "ê": "6", "ô": "6", "ơ": "7", "ư": "7", "đ": "9"],
             tones: [.none: "", .acute: "1", .grave: "2", .hook: "3", .tilde: "4", .dot: "5"],
-            strokeAnywhere: true, pairKey: "7")
+            pairKey: "7")
 
         func base(_ character: Character) -> Character {
             Letter.decomposed[character]?.base ?? character
@@ -71,9 +70,7 @@ import Testing
                 keys.append(base(character))
                 if character == "o", index > 0, characters[index - 1] == "o", marks["ô"] == "o" { keys.append("o") }
                 guard let mark = marks[character] else { continue }
-                if character == "đ", !strokeAnywhere {
-                    keys += mark
-                } else if character == "ơ", index > 0, characters[index - 1] == "ư" {
+                if character == "ơ", index > 0, characters[index - 1] == "ư" {
                     continue  // the key typed for the ư marks both
                 } else {
                     later += mark

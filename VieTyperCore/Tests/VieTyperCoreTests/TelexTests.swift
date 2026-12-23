@@ -71,6 +71,36 @@ import Testing
         #expect(typed(keys) == expected)
     }
 
+    /// A mark or a tone can come anywhere after its letter, also before the word is complete.
+    @Test(arguments: [
+        ("duocwjd", "được"), ("duowcjd", "được"), ("duwowcjd", "được"), ("duocdwj", "được"), ("dujdocw", "được"),
+        ("dudwocj", "được"), ("dduocjw", "được"), ("ddujowc", "được"), ("duongwfd", "đường"), ("duofngdw", "đường"),
+        ("did", "đi"), ("dad", "đa"), ("dadx", "đã"), ("daxd", "đã"), ("depjd", "đẹp"), ("deemd", "đêm"), ("dayad", "đây"),
+        ("Duocwjd", "Được"), ("DUOCWJD", "ĐƯỢC"), ("dangd", "đang"),
+    ])
+    func marksCanComeAnywhereAfterTheirLetter(keys: String, expected: String) {
+        #expect(typed(keys) == expected)
+    }
+
+    /// The "o" of "ưo" takes its horn by itself when the next letter comes; a `w` typed for it
+    /// after that is its own key and does not take the horns back.
+    @Test(arguments: [
+        ("dduwocwj", "được"), ("dduwocjw", "được"), ("nguwoiwf", "người"), ("nguwoifw", "người"),
+        ("thuwongw", "thương"), ("truwongfw", "trường"), ("ruwouwj", "rượu"), ("uwocws", "ước"),
+    ])
+    func theSecondHornOfAPairCanComeLater(keys: String, expected: String) {
+        #expect(typed(keys) == expected)
+        #expect(typed("thu7ong7", .vni) == "thương")
+    }
+
+    @Test func aStrokeTypedLateIsTakenBackByOneMoreKey() {
+        #expect(typed("didd") == "did")
+        #expect(typed("dadd") == "dad")
+        #expect(typed("ddid") == "did")
+        // Once both horns have their keys, one more `w` takes them back as before.
+        #expect(typed("thuwongww") == "thuongw")
+    }
+
     @Test(arguments: [("asz", "a"), ("vieejtz", "viêt"), ("asf", "à"), ("asfr", "ả"), ("z", "z")])
     func tonesCanBeRemovedAndReplaced(keys: String, expected: String) {
         #expect(composing(keys) == expected)
