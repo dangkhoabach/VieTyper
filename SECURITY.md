@@ -14,7 +14,23 @@ the chance to ship before you disclose the issue publicly.
 
 ## Supported versions
 
-VieTyper has no public release yet. Once it has, only the latest release gets security fixes.
+Only the latest release gets security fixes.
+
+## How releases are signed
+
+Releases are signed with an Apple Development certificate (Team ID `83829K9Z69`), not a
+Developer ID, and are not notarized: Apple has not checked them, and macOS blocks the first
+launch until you allow it under System Settings → Privacy & Security. Each release lists the
+SHA-256 of its disk images, on GitHub and on the download page, to compare with the file you
+downloaded. The source of every release is the commit its tag names.
+
+The app copies the input method it carries into `~/Library/Input Methods` and takes the mark
+macOS puts on downloaded files (`com.apple.quarantine`) off that copy, and off nothing else.
+The copy is covered by the signature of the app you allowed, and macOS would otherwise run it
+from a temporary copy of itself.
+
+Updates are disk images signed with an EdDSA key whose public half is in the app. A copy that
+is installed accepts no update without that signature.
 
 ## What an input method can see
 

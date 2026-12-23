@@ -6,8 +6,9 @@ permission, and the part that receives your keys runs sandboxed with no access t
 
 ## Status
 
-VieTyper is in development and has no release yet: there is nothing to download, and it can
-only be built from source. This file describes the code as it is.
+Version 1.0.0 is the first release. It has been tried on one Mac and one version of macOS
+only (see [What has been tried](#what-has-been-tried)); reports from other setups are welcome
+as issues.
 
 ## What it does
 
@@ -74,9 +75,9 @@ The engine is tested headless with every Vietnamese syllable it knows, in each m
 order, with the system's list of English words, and with random typing including Backspace.
 
 The input method has been tried by a script that types into real applications
-([Tools/HostTests](Tools/HostTests)), on macOS 27 only: the standard text fields of AppKit and
-WebKit, TextEdit, Safari, Microsoft Edge, Visual Studio Code and Terminal. Other applications,
-and macOS 14 to 26, have not been tried yet.
+([Tools/HostTests](Tools/HostTests)), on macOS 27 on Apple silicon only: the standard text
+fields of AppKit and WebKit, TextEdit, Notes, Safari, Microsoft Edge, Visual Studio Code, Xcode
+and Terminal. Other applications, Intel Macs, and macOS 14 to 26, have not been tried yet.
 
 ## Requirements
 
@@ -84,8 +85,26 @@ macOS 14 Sonoma or later, Apple silicon or Intel. No permission is asked for.
 
 ## Install
 
-There is nothing to download yet: build it from source, as described below. A release will be
-signed with a Developer ID and notarized by Apple.
+Download the latest version from
+[apps.dangkhoabach.vn/vietyper](https://apps.dangkhoabach.vn/vietyper) or from
+[Releases](https://github.com/dangkhoabach/VieTyper/releases), and drag VieTyper to
+Applications.
+
+1. The app is signed with an Apple Development certificate, not a Developer ID, and is not
+   notarized, so macOS blocks the first launch. Open it once from
+   **System Settings → Privacy & Security → Open Anyway**.
+2. In the app, click **Install Input Method**, then **Switch to VieTyper**. No logging out and
+   no permission is needed.
+3. From then on, choose VieTyper from the input menu in the menu bar like any other input
+   source. The app does not have to stay open.
+
+The input method is a second program, which the app copies into `~/Library/Input Methods`. It
+needs no approval of its own: the app takes the mark macOS puts on downloaded files off that
+copy, so the system starts it from where it was installed.
+
+Updates arrive through **Check for Updates…** in the app, signed with the release key. To
+remove VieTyper, click **Remove Input Method…** on the Setup page, then move the app to the
+Trash.
 
 ## Privacy
 
@@ -149,7 +168,7 @@ xcodebuild test -project VieTyper.xcodeproj -scheme VieTyperApp -destination 'pl
 Typing in real applications is tested by a script that takes over the keyboard for a few minutes:
 see [Tools/HostTests](Tools/HostTests).
 
-Releases are built, signed, notarized and packaged locally: see
+Releases are built, signed and packaged locally: see
 [docs/release.md](docs/release.md).
 
 ## Forking

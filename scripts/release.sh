@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Builds, signs, notarizes, DMGs and Sparkle-signs a VieTyper release entirely
-# on this Mac (docs/release.md).
+# Builds, signs, DMGs and Sparkle-signs a VieTyper release entirely on this
+# Mac (docs/release.md).
 #
-# An input method handles every key typed, so VieTyper is released only signed
-# with a Developer ID Application certificate and notarized by Apple: nobody
-# should have to override Gatekeeper to install one. This script stops before
-# building anything when the certificate or the notary credentials are
-# missing.
+# Signing uses the Apple Development certificate named in Local.xcconfig, and
+# every release must carry the same Team ID. No notarization: the first launch
+# on another Mac needs System Settings › Privacy & Security › Open Anyway. The
+# input method the app installs needs no approval of its own (docs/release.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,16 +15,14 @@ APP_NAME="VieTyper"
 IM_NAME="VieTyperIM"
 APP_INFO_PLIST="VieTyperApp/Info.plist"
 IM_INFO_PLIST="VieTyperIM/Info.plist"
-APP_ENTITLEMENTS="VieTyperApp/VieTyperApp.entitlements"
-IM_ENTITLEMENTS="VieTyperIM/VieTyperIM.entitlements"
+# Every release is signed by this team. The system ties an input method to
+# its signature, so a different team would be a different input method to it.
+EXPECTED_TEAM="83829K9Z69"
 # What the input method may do, and nothing else: run in the sandbox, register
 # the name applications reach it by, and read the settings the app wrote. No
 # network. Checked against this list, not against the file above, so that an
 # entitlement added there cannot reach a release unnoticed.
 IM_EXPECTED_ENTITLEMENTS='<key>com.apple.security.app-sandbox</key><key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key><key>com.apple.security.temporary-exception.mach-register.global-name</key>'
-# The Keychain profile `xcrun notarytool store-credentials` saved the notary
-# credentials under.
-NOTARY_PROFILE="vietyper-notary"
 # The Keychain account generate_keys created this app's EdDSA key under.
 # Required: without --account, sign_update signs with the default account's
 # key, a signature no installed copy accepts.
@@ -38,25 +35,8 @@ SPARKLE_TOOLS_DIR=".sparkle-tools"
 
 [ -f Local.xcconfig ] || { echo "Error: Local.xcconfig is missing. Copy Local.xcconfig.example first." >&2; exit 1; }
 
-# DEVELOPER_ID picks one when the Keychain holds several.
-IDENTITY="${DEVELOPER_ID:-$(security find-identity -v -p codesigning | sed -nE 's/.*"(Developer ID Application: [^"]+)".*/\1/p' | head -1)}"
-[[ "$IDENTITY" == "Developer ID Application:"* ]] || {
-  cat >&2 <<'MESSAGE'
-Error: no Developer ID Application certificate in the Keychain.
-
-A VieTyper release must be signed with a Developer ID and notarized, and that
-needs a membership of the Apple Developer Program. Until there is one, no
-release can be made. To try the app on this Mac, run scripts/install-local.sh,
-which signs with the identity in Local.xcconfig.
-MESSAGE
-  exit 1
-}
-TEAM=$(sed -nE 's/.*\(([A-Z0-9]{10})\)$/\1/p' <<< "$IDENTITY")
-[ -n "$TEAM" ] || { echo "Error: no Team ID at the end of \"$IDENTITY\"." >&2; exit 1; }
-xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 || {
-  echo "Error: no notary credentials under the Keychain profile \"$NOTARY_PROFILE\" (docs/release.md, one-time setup), or Apple's notary service can't be reached." >&2
-  exit 1
-}
+IDENTITY=$(sed -nE 's/^CODE_SIGN_IDENTITY *= *(.*)$/\1/p' Local.xcconfig)
+[[ "$IDENTITY" == "Apple Development:"* ]] || { echo "Error: a release must be signed with the Apple Development certificate, not \"$IDENTITY\"." >&2; exit 1; }
 command -v create-dmg >/dev/null || { echo "Error: create-dmg not found. Run: brew install create-dmg" >&2; exit 1; }
 # Without these an installed copy could never update itself.
 for key in SUFeedURL SUPublicEDKey; do
@@ -126,7 +106,7 @@ OUT_DIR="release-output/$VERSION"
 mkdir -p "$OUT_DIR"
 BUILD_DIR=$(mktemp -d)
 
-echo "==> Building (Release, universal arm64+x86_64)"
+echo "==> Building (Release, signed with \"$IDENTITY\", universal arm64+x86_64)"
 # Without the generic destination xcodebuild builds for this Mac's own
 # architecture only and Intel Macs would be left out.
 xcodebuild build \
@@ -140,47 +120,25 @@ SPARKLE_SUBPATH="Contents/Frameworks/Sparkle.framework"
 [ -d "$APP_PATH" ] || { echo "Error: no app at $APP_PATH — the build produced nothing." >&2; exit 1; }
 [ -d "$APP_PATH/$IM_SUBPATH" ] || { echo "Error: the app carries no input method at $IM_SUBPATH." >&2; exit 1; }
 
-echo "==> Signing with \"$IDENTITY\""
-# The build is signed with the identity in Local.xcconfig, and Sparkle's
-# helpers with whatever they were built with. Notarization wants every
-# executable signed with the Developer ID, with the Hardened Runtime and a
-# timestamp from Apple, so everything is signed again here, from the inside
-# out: a bundle's signature covers what is in it.
-sign() {
-  codesign --force --options runtime --timestamp --sign "$IDENTITY" "$@"
-}
-SPARKLE_PATH="$APP_PATH/$SPARKLE_SUBPATH"
-sign "$SPARKLE_PATH/Versions/B/XPCServices/Installer.xpc"
-# The downloader keeps the entitlements Sparkle gave it.
-sign --preserve-metadata=entitlements "$SPARKLE_PATH/Versions/B/XPCServices/Downloader.xpc"
-sign "$SPARKLE_PATH/Versions/B/Autoupdate"
-sign "$SPARKLE_PATH/Versions/B/Updater.app"
-sign "$SPARKLE_PATH"
-sign --entitlements "$IM_ENTITLEMENTS" "$APP_PATH/$IM_SUBPATH"
-sign --entitlements "$APP_ENTITLEMENTS" "$APP_PATH"
-
-echo "==> Verifying the signed app"
+echo "==> Verifying the built app"
 codesign --verify --deep --strict "$APP_PATH" || {
   echo "Error: $APP_PATH failed signature verification." >&2
   exit 1
 }
-# Each piece notarization looks at: signed by the release team, Hardened
-# Runtime on, timestamp from Apple.
-for signed in \
-  "$APP_PATH" \
-  "$APP_PATH/$IM_SUBPATH" \
-  "$SPARKLE_PATH" \
-  "$SPARKLE_PATH/Versions/B/Autoupdate" \
-  "$SPARKLE_PATH/Versions/B/Updater.app" \
-  "$SPARKLE_PATH/Versions/B/XPCServices/Installer.xpc" \
-  "$SPARKLE_PATH/Versions/B/XPCServices/Downloader.xpc"; do
+# --deep does not go into the input method (see thin_app), so it is verified by itself.
+codesign --verify --strict "$APP_PATH/$IM_SUBPATH" || {
+  echo "Error: the input method failed signature verification." >&2
+  exit 1
+}
+# The app, the input method inside it and the update framework: signed by the
+# release team, Hardened Runtime on. Sparkle's own helpers keep the signature
+# they were built with.
+for signed in "$APP_PATH" "$APP_PATH/$IM_SUBPATH" "$APP_PATH/$SPARKLE_SUBPATH"; do
   # Into a variable first: `grep -q` closing the pipe early makes codesign
   # exit non-zero under pipefail, which read as a failed check.
   SIGNATURE=$(codesign -dvv "$signed" 2>&1)
-  grep -q "^Authority=Developer ID Application: " <<< "$SIGNATURE" || { echo "Error: $signed is not signed with a Developer ID." >&2; exit 1; }
-  grep -q "^TeamIdentifier=$TEAM\$" <<< "$SIGNATURE" || { echo "Error: $signed is not signed by team $TEAM." >&2; exit 1; }
+  grep -q "^TeamIdentifier=$EXPECTED_TEAM\$" <<< "$SIGNATURE" || { echo "Error: $signed is not signed by team $EXPECTED_TEAM." >&2; exit 1; }
   grep -q 'flags=.*runtime' <<< "$SIGNATURE" || { echo "Error: Hardened Runtime is not set on $signed." >&2; exit 1; }
-  grep -q '^Timestamp=' <<< "$SIGNATURE" || { echo "Error: $signed has no timestamp from Apple." >&2; exit 1; }
 done
 for binary in "$APP_PATH/Contents/MacOS/$APP_NAME" "$APP_PATH/$IM_SUBPATH/Contents/MacOS/$IM_NAME"; do
   ARCHS_BUILT=$(lipo -archs "$binary")
@@ -209,13 +167,15 @@ if grep -q 'get-task-allow' <<< "$APP_SIGNED_ENTITLEMENTS$IM_SIGNED_ENTITLEMENTS
   echo "Error: the build carries get-task-allow." >&2
   exit 1
 fi
-echo "    team $TEAM OK, hardened runtime OK, timestamps OK, input method entitlements OK, architectures: $ARCHS_BUILT"
+echo "    team OK, hardened runtime OK, input method entitlements OK, architectures: $ARCHS_BUILT"
 
 # One installer per chip instead of the universal build: each holds only its own code, about
 # half the download, and goes up as its own platform at admin.dangkhoabach.vn, "macOS (Apple
 # Silicon)" and "macOS (Intel)". The appcast offers each Mac its own. ditto --arch thins every
-# Mach-O in the bundle; each slice carries its own signature, so nothing is re-signed, which
-# the checks below confirm.
+# Mach-O in the bundle, and each slice carries its own signature. The input method is the
+# exception that makes the app be signed again: `Contents/Library/Input Methods` is not a place
+# where a signature looks for code, so the app seals the input method's files as plain
+# resources, by their content, and a thinned executable no longer matches the seal.
 thin_app() {
   local arch=$1
   THIN_PATH="$BUILD_DIR/thin-$arch/$APP_NAME.app"
@@ -233,24 +193,24 @@ thin_app() {
       exit 1
     }
   done
+  # The input method's own signature is per slice and still stands.
+  codesign --verify --strict "$THIN_PATH/$IM_SUBPATH" || {
+    echo "Error: the $arch input method failed signature verification." >&2
+    exit 1
+  }
+  codesign --force --sign "$IDENTITY" --preserve-metadata=identifier,entitlements,flags "$THIN_PATH"
   codesign --verify --deep --strict "$THIN_PATH" || {
     echo "Error: the $arch build failed signature verification." >&2
     exit 1
   }
-}
-
-# Sends a DMG to Apple's notary service and waits for the answer. The ticket
-# covers the DMG and the app and input method inside it.
-notarize() {
-  local dmg=$1 answer id
-  # `|| true`: a refusal is reported below, with the service's log.
-  answer=$(xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait 2>&1 | tee /dev/stderr) || true
-  grep -q 'status: Accepted' <<< "$answer" && return 0
-  id=$(sed -nE 's/^ *id: ([0-9a-f-]+)$/\1/p' <<< "$answer" | head -1)
-  echo "Error: Apple did not accept $dmg." >&2
-  # The log names each file the service refused and why.
-  [ -z "$id" ] || xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE" >&2 || true
-  exit 1
+  local signature
+  signature=$(codesign -dvv "$THIN_PATH" 2>&1)
+  grep -q "^TeamIdentifier=$EXPECTED_TEAM\$" <<< "$signature" || { echo "Error: the $arch build is not signed by team $EXPECTED_TEAM." >&2; exit 1; }
+  grep -q 'flags=.*runtime' <<< "$signature" || { echo "Error: Hardened Runtime is not set on the $arch build." >&2; exit 1; }
+  [ "$(codesign -d --entitlements :- "$THIN_PATH" 2>/dev/null)" = "$APP_SIGNED_ENTITLEMENTS" ] || {
+    echo "Error: the $arch build's entitlements differ from the universal build's." >&2
+    exit 1
+  }
 }
 
 # The Sparkle tools, fetched once for both installers.
@@ -286,24 +246,9 @@ for ARCH in arm64 x86_64; do
     "$DMG_PATH" \
     "$THIN_PATH"
 
-  echo "==> Notarizing ($CHIP)"
-  codesign --force --timestamp --sign "$IDENTITY" "$DMG_PATH"
-  notarize "$DMG_PATH"
-  # The ticket is attached to the DMG, so Gatekeeper accepts it offline too.
-  xcrun stapler staple "$DMG_PATH"
-  spctl --assess --type open --context context:primary-signature "$DMG_PATH" || {
-    echo "Error: Gatekeeper does not accept $DMG_PATH." >&2
-    exit 1
-  }
-  spctl --assess --type execute "$THIN_PATH" || {
-    echo "Error: Gatekeeper does not accept the $CHIP app." >&2
-    exit 1
-  }
-
   echo "==> Signing update with Sparkle ($CHIP)"
-  # After stapling, which changes the file. -p prints only the raw EdDSA
-  # signature — exactly what the admin panel's "Sparkle signature" field
-  # expects.
+  # -p prints only the raw EdDSA signature — exactly what the admin panel's
+  # "Sparkle signature" field expects.
   "$SPARKLE_TOOLS_DIR/bin/sign_update" -p --account "$SPARKLE_ACCOUNT" "$DMG_PATH" | tee "$DMG_PATH.sig"
   [ -s "$DMG_PATH.sig" ] || { echo "Error: sign_update produced an empty signature." >&2; exit 1; }
 done

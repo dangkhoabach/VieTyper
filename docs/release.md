@@ -1,54 +1,67 @@
 # Releasing VieTyper
 
-Everything runs locally on this Mac: no CI secrets. Build, sign and notarize here, upload by
-hand to admin.dangkhoabach.vn, and Sparkle inside the installed app picks the new version up
-from the appcast the admin panel writes.
+Everything runs locally on this Mac: no CI secrets. Build and sign here, upload by hand to
+admin.dangkhoabach.vn, and Sparkle inside the installed app picks the new version up from
+`updates.dangkhoabach.vn/vietyper/appcast.xml`.
 
-**No release can be made yet.** A release is signed with a **Developer ID Application**
-certificate and notarized by Apple, and both need a membership of the Apple Developer Program,
-which this project does not have yet. `scripts/release.sh` stops with a message saying so
-before it builds anything. Until then VieTyper runs only where it was built:
-`scripts/install-local.sh`.
+Builds are signed with an **Apple Development** certificate (a free Personal Team, Team ID
+`83829K9Z69`), not Developer ID, and are not notarized. On another Mac the first launch needs
+System Settings › Privacy & Security › **Open Anyway**.
 
-Because of that, `release.sh` has never run past its first checks. The signing, notarization
-and DMG steps below are written from Apple's and Sparkle's documentation and from the release
-scripts of the maintainer's other apps; the first real release is their first test. Expect to
-fix things then, and correct this file.
+## What that means for an input method
 
-## Why Developer ID and notarization
+An input method is a second bundle, and the system starts it by itself, with nobody there to
+answer a question about a downloaded app. This was measured on macOS 27.3 with a disk image
+marked as downloaded, before the first release:
 
-An input method handles every key typed. Nobody should have to override Gatekeeper to install
-one, and a signature Apple has checked is the least a user can ask of it. So there is no
-"Open Anyway" release of VieTyper: without the certificate there is no release.
+- macOS blocks the first launch of the app. After **Open Anyway** it opens, and the approval
+  is written on every file in the app, the input method inside it included.
+- The app copies the input method into `~/Library/Input Methods` and takes the mark of a
+  downloaded file (`com.apple.quarantine`) off the copy. The input method then starts from
+  where it was installed, and no second approval is asked for.
+- A copy that keeps the mark starts too, but macOS runs it from a temporary read-only copy of
+  itself (App Translocation). That is why the mark is taken off.
 
-Keep to one Team ID from the first release on, and write it into `release.sh` as a check once
-it is known.
+The steps a user takes are in the README, under Install. If Gatekeeper changes, measure this
+again before a release: `Tools/HostTests` types into the lab window once the input method is
+selected.
+
+## Why the certificate matters
+
+`release.sh` checks the app, the input method and the Sparkle framework against one Team ID.
+Ad-hoc signing would give every build a new identity. Keep to this team: a release signed by
+another one would be a different app and a different input method to the system.
+
+### Renewing the certificate
+
+An Apple Development certificate is valid for one year. Before it expires:
+
+1. Xcode › Settings › Accounts › the Personal Team › Manage Certificates › **+ Apple
+   Development**.
+2. Put the new certificate's name in `Local.xcconfig` (`CODE_SIGN_IDENTITY`). The Team ID stays
+   the same.
+3. Release as usual, then install that build here and check that the input method still starts
+   and types.
+
+Whether a copy signed with an expired certificate keeps launching is not known yet; check it on
+this Mac when the date comes.
 
 ## One-time setup
 
-Not done yet, in this order:
-
-1. **Developer ID Application certificate** — Xcode › Settings › Accounts › the team › Manage
-   Certificates › **+ Developer ID Application**. `release.sh` finds it in the Keychain by that
-   name; with more than one, set `DEVELOPER_ID` to the full name of the one to use.
-2. **Notary credentials** — an app-specific password for the Apple ID, saved under the profile
-   name `release.sh` uses:
+1. **Signing** — `Local.xcconfig` (gitignored) with `CODE_SIGN_IDENTITY = Apple Development: …`
+   and `DEVELOPMENT_TEAM = 83829K9Z69`; see `Local.xcconfig.example`.
+2. **Sparkle EdDSA key pair** — already generated under the `vietyper` Keychain account;
+   `SUPublicEDKey` in `VieTyperApp/Info.plist` is its public half. Only if it ever has to be
+   regenerated (the first `release.sh` run downloads the tools):
    ```bash
-   xcrun notarytool store-credentials vietyper-notary --apple-id <apple id> --team-id <team id>
-   ```
-3. **Sparkle EdDSA key pair** — under its own Keychain account, with `generate_keys` from
-   Sparkle's release archive (`Sparkle-2.10.0.tar.xz`, in `bin/`):
-   ```bash
-   bin/generate_keys --account vietyper
+   .sparkle-tools/2.10.0/bin/generate_keys --account vietyper
    ```
    `--account` is required: without it the tools fall back to the default account and sign
-   with another app's key. The public half goes into `VieTyperApp/Info.plist` as
-   `SUPublicEDKey`, next to `SUFeedURL`; `release.sh` refuses to build while either is missing.
-   A new key pair later means every installed copy rejects the next update.
-4. **`create-dmg`** — `brew install create-dmg`.
+   with another app's key. A new key pair means every installed copy rejects the next update.
+3. **`create-dmg`** — `brew install create-dmg`.
 
-Day-to-day builds keep using `Local.xcconfig` (gitignored), with an ad-hoc or Apple Development
-identity; see `Local.xcconfig.example`. The release does not read its identity from there.
+`Info.plist` does not set `SUEnableAutomaticChecks`: Sparkle asks on the second launch whether
+to check automatically, and Settings › Updates reads and writes that answer.
 
 ## Cutting a release
 
@@ -56,23 +69,25 @@ identity; see `Local.xcconfig.example`. The release does not read its identity f
 ./scripts/release.sh
 ```
 
-It checks the certificate, the notary credentials, `create-dmg` and the two Sparkle keys in
+It checks the identity in `Local.xcconfig`, `create-dmg` and the two Sparkle keys in
 `Info.plist`, then prompts for the version (Enter keeps the current one) and writes it into
-`CFBundleShortVersionString` and `CFBundleVersion` of both the app and the input method. Then:
+`CFBundleShortVersionString` and `CFBundleVersion` of both the app and the input method, and
+the date into `AppReleaseDate`. Then:
 
 1. `swift test` (Core) and the app tests.
-2. Release build, universal arm64 + x86_64, in a temporary DerivedData.
-3. Everything is signed again with the Developer ID, the Hardened Runtime and a timestamp from
-   Apple, from the inside out: Sparkle's helpers, the Sparkle framework, the input method, the
-   app. The build itself is signed with the identity in `Local.xcconfig`, and Sparkle's helpers
-   with whatever they were built with, neither of which notarization accepts.
-4. Checks: the signature of the whole bundle; Developer ID, Team ID, Hardened Runtime and
-   timestamp on each signed piece; both architectures in the app and in the input method; and
-   the input method's entitlements against the list in the script (sandbox on, its connection
-   name, read access to the settings folder, nothing else, so no network).
-5. One copy per chip (`ditto --arch`), and for each: a DMG, signed, sent to Apple's notary
-   service, stapled, checked with Gatekeeper (`spctl`), and only then signed for Sparkle under
-   the `vietyper` account, because stapling changes the file.
+2. Release build, universal arm64 + x86_64, in a temporary DerivedData, signed by Xcode with
+   the identity in `Local.xcconfig`.
+3. Checks: the signature of the whole bundle and of the input method; Team ID and Hardened
+   Runtime on the app, the input method and the Sparkle framework; both architectures in the
+   app and in the input method; the input method's entitlements against the list in the script
+   (sandbox on, its connection name, read access to the settings folder, nothing else, so no
+   network); no `get-task-allow`.
+4. One copy per chip (`ditto --arch`). The app is signed again after thinning, with the same
+   identity, entitlements and flags: `Contents/Library/Input Methods` is not a place where a
+   signature looks for code, so the app seals the input method's files by their content, and a
+   thinned executable no longer matches that seal. The input method's own signature is per
+   slice and is only verified.
+5. For each chip a DMG, signed for Sparkle under the `vietyper` account.
 
 Output lands in `release-output/<version>/` (gitignored): a `.dmg` and `.sig` per chip
 (`-AppleSilicon`, `-Intel`).
@@ -80,13 +95,6 @@ Output lands in `release-output/<version>/` (gitignored): a `.dmg` and `.sig` pe
 The version must be `MAJOR.MINOR.PATCH` and not lower than the current one, since Sparkle never
 offers a lower one. If anything fails after the version was written, both `Info.plist` files
 are restored. Commit the version change afterwards (`+ Release +`), and tag that commit.
-
-The ticket is stapled to the DMG, not to the app inside it: the first launch of a copy dragged
-out of the DMG asks Apple's servers once. If that turns out to matter, notarize and staple the
-app before the DMG is made.
-
-If Apple refuses a DMG, the script prints the notary service's log, which names each file it
-refused and why.
 
 ## Build settings worth knowing
 
@@ -137,9 +145,9 @@ git push origin v<version>
 ```
 
 On github.com/dangkhoabach/VieTyper/releases/new pick that tag, title it `VieTyper <version>`
-and write the English release notes, then an Install paragraph (drag to Applications, open
-VieTyper once so that it installs the input method, and **Check for Updates…** for an installed
-copy) and each DMG's SHA-256. Attach the same two DMGs that went to the admin panel, not a
+and write the English release notes, then an Install paragraph (drag to Applications, **Open
+Anyway** on first launch, **Install Input Method** in the app, and **Check for Updates…** for an
+installed copy) and each DMG's SHA-256. Attach the same two DMGs that went to the admin panel, not a
 rebuild, and check that the SHA-256 GitHub shows for each asset matches.
 
 ## Installing locally
