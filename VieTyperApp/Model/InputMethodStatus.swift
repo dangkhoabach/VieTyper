@@ -59,9 +59,11 @@ final class InputMethodStatus {
         return isSelected ? .selected : .enabled
     }
 
-    /// Reads the three facts again. Cheap, and called whenever the system says they changed.
+    /// Reads the three facts again. Called whenever the system says they changed.
     func refresh() {
+        let wasInstalled = installedVersion != nil
         installedVersion = installer.installedVersion
+        if wasInstalled, installedVersion == nil { installer.control.bundleWentAway() }
         isEnabled = installedVersion != nil && installer.control.isEnabled
         let wasSelected = isSelected
         isSelected = isEnabled && installer.control.isSelected

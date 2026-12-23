@@ -2,15 +2,16 @@ import AppKit
 import Carbon
 
 /// The system's list of keyboard input sources, and VieTyper's place in it.
+@MainActor
 enum InputSources {
     static let inputMethodID = "com.dangkhoabach.inputmethod.vietyper"
 
     /// Where the system looks for a user's own input methods.
-    static var folder: URL {
+    nonisolated static var folder: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Input Methods")
     }
 
-    static var installedBundle: URL { folder.appendingPathComponent("VieTyperIM.app") }
+    nonisolated static var installedBundle: URL { folder.appendingPathComponent("VieTyperIM.app") }
 
     /// The input method as the system knows it, whether or not the user has turned it on.
     static func inputMethod() -> TISInputSource? {
@@ -19,8 +20,15 @@ enum InputSources {
         return sources?.first
     }
 
-    static var isEnabled: Bool { inputMethod().map { flag($0, kTISPropertyInputSourceIsEnabled) } ?? false }
-    static var isSelected: Bool { inputMethod().map { flag($0, kTISPropertyInputSourceIsSelected) } ?? false }
+    static var isEnabled: Bool {
+        if asksNewProcess { return askNewProcess("enabled") }
+        return inputMethod().map { flag($0, kTISPropertyInputSourceIsEnabled) } ?? false
+    }
+
+    static var isSelected: Bool {
+        if asksNewProcess { return askNewProcess("selected") }
+        return inputMethod().map { flag($0, kTISPropertyInputSourceIsSelected) } ?? false
+    }
 
     /// The identifier of the source in use now, so that it can be put back.
     static var currentID: String? {
@@ -31,23 +39,27 @@ enum InputSources {
     /// Makes the system read the input method at `bundle`. No logout is needed afterwards.
     @discardableResult
     static func register(_ bundle: URL = installedBundle) -> Bool {
-        TISRegisterInputSource(bundle as CFURL) == noErr
+        if asksNewProcess { return askNewProcess("register", bundle.path) }
+        return TISRegisterInputSource(bundle as CFURL) == noErr
     }
 
     @discardableResult
     static func enable() -> Bool {
+        if asksNewProcess { return askNewProcess("enable") }
         guard let source = inputMethod() else { return false }
         return TISEnableInputSource(source) == noErr
     }
 
     @discardableResult
     static func disable() -> Bool {
+        if asksNewProcess { return askNewProcess("disable") }
         guard let source = inputMethod() else { return false }
         return TISDisableInputSource(source) == noErr
     }
 
     @discardableResult
     static func select(_ id: String = inputMethodID) -> Bool {
+        if asksNewProcess, id == inputMethodID { return askNewProcess("select") }
         let filter = [kTISPropertyInputSourceID as String: id] as CFDictionary
         guard let source = (TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource])?.first else {
             return false
@@ -85,7 +97,7 @@ enum InputSources {
     }
 
     /// The version of the bundle at `url`, as its Info.plist states it.
-    static func version(of url: URL = installedBundle) -> (version: String, build: String)? {
+    nonisolated static func version(of url: URL = installedBundle) -> (version: String, build: String)? {
         let plist = url.appendingPathComponent("Contents/Info.plist")
         guard let data = try? Data(contentsOf: plist),
               let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
@@ -113,6 +125,45 @@ enum InputSources {
         stopRunningInputMethod()
         let files = FileManager.default
         if files.fileExists(atPath: installedBundle.path) { try files.removeItem(at: installedBundle) }
+    }
+
+    // MARK: - A process started for one request
+
+    /// True once this process has seen the input method's bundle go away. From then on macOS
+    /// shows this process the source as it was at that moment: put back and turned on, it stays
+    /// "off" here for good, and what this process asks of it reaches nothing. A process started
+    /// afterwards sees it as it is (measured on macOS 27.3). So every question and request
+    /// about the input method is then passed to a copy of this app started for it.
+    static var asksNewProcess = false
+
+    private static let requestFlag = "--input-source"
+
+    /// Answers `VieTyper --input-source <request> [bundle]` through the exit status and never
+    /// returns; returns at once on an ordinary launch. Called first thing in `main`.
+    static func answerIfStartedForOneRequest() {
+        let arguments = CommandLine.arguments
+        guard let index = arguments.firstIndex(of: requestFlag), index + 1 < arguments.count else { return }
+        let done: Bool
+        switch arguments[index + 1] {
+        case "enabled": done = isEnabled
+        case "selected": done = isSelected
+        case "register": done = index + 2 < arguments.count && register(URL(fileURLWithPath: arguments[index + 2]))
+        case "enable": done = enable()
+        case "disable": done = disable()
+        case "select": done = select()
+        default: done = false
+        }
+        exit(done ? 0 : 1)
+    }
+
+    private static func askNewProcess(_ request: String, _ argument: String? = nil) -> Bool {
+        guard let executable = Bundle.main.executableURL else { return false }
+        let process = Process()
+        process.executableURL = executable
+        process.arguments = [requestFlag, request] + (argument.map { [$0] } ?? [])
+        do { try process.run() } catch { return false }
+        process.waitUntilExit()
+        return process.terminationStatus == 0
     }
 
     private static func flag(_ source: TISInputSource, _ key: CFString) -> Bool {

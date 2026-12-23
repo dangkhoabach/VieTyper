@@ -71,6 +71,7 @@ struct ShortcutRecorderRow: View {
     private func stop() {
         isRecording = false
         held = Shortcut()
+        wasRefused = false
     }
 }
 

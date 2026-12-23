@@ -110,6 +110,17 @@ struct InputMethodStatusTests {
         #expect(status.stage == .notInstalled)
     }
 
+    @Test func aCopyThatGoesAwayIsToldToTheInputSources() {
+        let status = status()
+        status.install()
+        #expect(!control.calls.contains("bundleWentAway"))
+        status.remove()
+        #expect(control.calls.last == "bundleWentAway")
+        // Once is enough: nothing is told again while there is still no copy.
+        status.refresh()
+        #expect(control.calls.filter { $0 == "bundleWentAway" }.count == 1)
+    }
+
     @Test func enabledOrSelectedMeansNothingWithoutACopyOnDisk() {
         control.isEnabled = true
         control.isSelected = true

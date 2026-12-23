@@ -13,6 +13,8 @@ protocol InputSourceControl: AnyObject {
     @discardableResult func selectKeyboardLayout() -> Bool
     func stopInputMethod()
     func startInputMethod(at bundle: URL)
+    /// The installed copy is gone, deleted by the app or by anyone else.
+    func bundleWentAway()
 }
 
 /// The input sources of this Mac.
@@ -27,6 +29,7 @@ final class SystemInputSources: InputSourceControl {
     @discardableResult func selectKeyboardLayout() -> Bool { InputSources.selectKeyboardLayout() }
     func stopInputMethod() { InputSources.stopRunningInputMethod() }
     func startInputMethod(at bundle: URL) { InputSources.startInputMethod(at: bundle) }
+    func bundleWentAway() { InputSources.asksNewProcess = true }
 }
 
 /// The version of an application bundle, compared number by number: 1.10 is newer than 1.9.
@@ -147,5 +150,6 @@ final class PretendInputSources: InputSourceControl {
     @discardableResult func selectKeyboardLayout() -> Bool { calls.append("selectKeyboardLayout"); isSelected = false; return true }
     func stopInputMethod() { calls.append("stop") }
     func startInputMethod(at bundle: URL) { calls.append("start") }
+    func bundleWentAway() { calls.append("bundleWentAway") }
 }
 #endif
