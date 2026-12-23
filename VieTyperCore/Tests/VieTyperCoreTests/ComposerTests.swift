@@ -19,6 +19,10 @@ final class FakeClient: TextClient {
     /// A terminal: a key that is not a character is dropped when it is pressed while a composition
     /// is open, and a carriage return typed by the input method starts a new line.
     var isTerminal = false
+    /// Like the editor of Visual Studio Code: after a replacement the text is reported as it was
+    /// before it, until letters are added again. The caret is reported where it is.
+    var showsReplacementsLate = false
+    private var unitsBeforeReplacement: [UInt16]?
     var edits = 0
 
     init(_ text: String = "") {
@@ -48,6 +52,7 @@ final class FakeClient: TextClient {
 
     func text(in range: TextSpan) -> String? {
         guard canReadText else { return nil }
+        let units = unitsBeforeReplacement ?? self.units
         let end = min(units.count, range.location + range.length)
         guard range.location >= 0, range.location <= end else { return nil }
         return String(decoding: units[range.location..<end], as: UTF16.self)
@@ -58,6 +63,7 @@ final class FakeClient: TextClient {
         composition = ""
         var target = TextSpan(location: caret, length: selected)
         if let range, !ignoresReplacementRange { target = range }
+        unitsBeforeReplacement = showsReplacementsLate && range != nil ? unitsBeforeReplacement ?? units : nil
         let text = isTerminal ? text.replacingOccurrences(of: "\r", with: "\n") : text
         units.replaceSubrange(target.location..<target.location + target.length, with: Array(text.utf16))
         caret = target.location + text.utf16.count
@@ -345,6 +351,18 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
         }
         #expect(composer.gaveUpDirectMode)
         #expect(composer.mode == .composition)
+    }
+
+    @Test func anEditorThatShowsReplacementsLateIsStillTypedInPlace() {
+        for (keys, expected) in Self.sentences {
+            let client = FakeClient()
+            client.showsReplacementsLate = true
+            var composer = Composer(mode: .direct)
+            composer.trustsSurroundingText = false
+            send(keys, to: &composer, client)
+            #expect(client.display == expected, "\(keys)")
+            #expect(client.composition.isEmpty && composer.mode == .direct)
+        }
     }
 
     @Test func aMovedCaretIsNotHeldAgainstTheApplication() {

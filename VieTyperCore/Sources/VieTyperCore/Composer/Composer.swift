@@ -14,7 +14,10 @@ public struct Composer {
     /// Whether what the application says is around the caret is believed when a word begins.
     /// Chromium answers from a copy that a page's own script does not update: after a chat box
     /// empties itself it still reports the message just sent. There a word always starts from
-    /// nothing, and only text the composer wrote itself is ever read back and replaced.
+    /// nothing, and only text the composer wrote itself is ever read back and replaced. The same
+    /// copy can be one replacement behind (measured in the editor of Visual Studio Code: the caret
+    /// is reported where it is, the text as it was before the last replacement, until the next
+    /// letter is added), so an answer that shows the word as it was before is accepted there too.
     public var trustsSurroundingText = true
     /// The user's text shortcuts. A shortcut is replaced when its word ends with a typed
     /// character, Return or Tab, never when the caret simply moves away.
@@ -31,6 +34,10 @@ public struct Composer {
 
     /// Direct mode: the current word as the composer last wrote it.
     private var shown = ""
+    /// Direct mode: where the last write left the caret.
+    private var caretAfterWrite: Int?
+    /// Direct mode: what the word was before each replacement the application has not shown yet.
+    private var notYetShown: [String] = []
     /// Direct mode: read-backs that did not match in a row.
     private var mismatches = 0
     /// Direct mode: read-backs that did not match although the key came too soon after the last
@@ -113,7 +120,7 @@ public struct Composer {
     /// Forgets the word being typed without touching the application.
     public mutating func reset() {
         engine.reset()
-        shown = ""
+        forgetWord()
         passingThrough = false
         composed = ""
         plain = false
@@ -169,6 +176,12 @@ public struct Composer {
 
     // MARK: Direct mode
 
+    private mutating func forgetWord() {
+        shown = ""
+        caretAfterWrite = nil
+        notYetShown.removeAll()
+    }
+
     private mutating func handleDirect(_ key: Key, _ client: TextClient) -> Bool {
         guard let selection = client.selection() else {
             giveUpDirectMode()
@@ -177,7 +190,7 @@ public struct Composer {
         if selection.length > 0 {
             // Typing replaces the selection; whatever word was tracked is gone.
             engine.reset()
-            shown = ""
+            forgetWord()
         } else if !confirmShown(before: selection, client) {
             if mode != .direct { return handleComposition(key, client, typesControlKeys: mode == .terminal) }
         }
@@ -212,6 +225,7 @@ public struct Composer {
             if engine.text == String(old.dropLast()) {
                 // One letter less: the application deletes it the way it always does.
                 shown = engine.text
+                caretAfterWrite = selection.location - (old.utf16.count - shown.utf16.count)
                 return false
             }
             write(engine.text, over: old, at: selection, client)
@@ -221,7 +235,7 @@ public struct Composer {
             let old = shown
             let final = finished(by: key)
             if final != old { write(final, over: old, at: selection, client) }
-            shown = ""
+            forgetWord()
             return false
         }
     }
@@ -238,13 +252,22 @@ public struct Composer {
     private mutating func confirmShown(before selection: TextSpan, _ client: TextClient) -> Bool {
         guard !shown.isEmpty else { return true }
         let length = shown.utf16.count
-        if selection.location >= length,
-           client.text(in: TextSpan(location: selection.location - length, length: length)) == shown {
-            mismatches = 0
-            return true
+        let start = selection.location - length
+        if start >= 0 {
+            if client.text(in: TextSpan(location: start, length: length)) == shown {
+                mismatches = 0
+                notYetShown.removeAll()
+                return true
+            }
+            // The caret is where the last write left it and the word reads as it did before a
+            // replacement: the application has not caught up with its own text.
+            if !trustsSurroundingText, selection.location == caretAfterWrite,
+               notYetShown.contains(where: { client.text(in: TextSpan(location: start, length: $0.utf16.count)) == $0 }) {
+                return true
+            }
         }
         engine.reset()
-        shown = ""
+        forgetWord()
         mismatches += 1
         if followsQuickly { unexplained += 1 }
         if allowsFallback, mismatches >= Composer.mismatchLimit || unexplained >= Composer.unexplainedLimit {
@@ -280,7 +303,7 @@ public struct Composer {
     /// Forgets the word and lets the rest of it go to the application untouched.
     private mutating func leavePlain(from caret: Int) -> Bool {
         engine.reset()
-        shown = ""
+        forgetWord()
         plain = true
         plainCaret = caret
         return false
@@ -299,8 +322,10 @@ public struct Composer {
             if !added.isEmpty { client.insert(added, replacing: nil) }
         } else {
             client.insert(added, replacing: TextSpan(location: selection.location - removed, length: removed))
+            notYetShown.append(old)
         }
         shown = new
+        caretAfterWrite = selection.location - removed + added.utf16.count
     }
 
     private mutating func giveUpDirectMode() {

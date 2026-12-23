@@ -7,8 +7,9 @@ public enum Hosts {
         /// A Chromium browser or an Electron application. It answers questions about its text
         /// from a copy that can be a moment out of date.
         case chromium
-        /// An editor built on the Visual Studio Code editor. What it reports about its text
-        /// lags behind a replacement by more than the time between two keys.
+        /// An editor built on the Visual Studio Code editor. Its editor reports the text one
+        /// replacement behind, which the composer allows for; the terminal it carries sends what
+        /// is typed to a program and cannot take a replacement at all.
         case codeEditor
         /// Everything else, which is tried in `direct` mode and watched.
         case other
@@ -25,8 +26,8 @@ public enum Hosts {
     ]
 
     /// Visual Studio Code and editors made from its source. Only Visual Studio Code itself was
-    /// measured (macOS 27, typing at 60 ms a key: tones were lost in one word out of four); the
-    /// others carry the same editor.
+    /// measured (macOS 27: typed in place, its editor takes every word and its terminal garbles
+    /// each word that has a mark); the others carry the same editor and terminal.
     static let codeEditorPrefixes: [String] = [
         "com.microsoft.VSCode",
         "com.vscodium",
@@ -62,7 +63,8 @@ public enum Hosts {
     /// The mode an application starts in when the user has not chosen one. A terminal starts
     /// with a composition because it tells the input method nothing about Return, Backspace or
     /// the arrows unless one is open, so letters typed before cannot be replaced safely; a code
-    /// editor because its text cannot be read back in time.
+    /// editor because of the terminal inside it, which the input method cannot tell from the
+    /// editor.
     public static func defaultMode(for kind: Kind) -> OutputMode {
         switch kind {
         case .terminal: .terminal
