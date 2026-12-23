@@ -17,14 +17,16 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.0</string>
+	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>0.1.0</string>
+	<string>1.0.0</string>
 	<key>InputMethodConnectionName</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)_Connection</string>
 	<key>InputMethodServerControllerClass</key>
 	<string>VieTyperInputController</string>
 	<key>LSBackgroundOnly</key>
+	<true/>
+	<key>TISIconIsTemplate</key>
 	<true/>
 	<key>TISInputSourceID</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
@@ -36,7 +38,5 @@
 	</array>
 	<key>tsInputMethodIconFileKey</key>
 	<string>MenuIcon.pdf</string>
-	<key>TISIconIsTemplate</key>
-	<true/>
 </dict>
 </plist>
