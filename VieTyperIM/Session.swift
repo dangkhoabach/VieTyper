@@ -12,6 +12,8 @@ final class Session: @unchecked Sendable {
     private(set) var generation = 0
     /// The controller of the field that has the keyboard.
     weak var active: InputController?
+    /// Vietnamese or English as it was in the field typed in last; nil before the first field.
+    var languageInEffect: Bool?
 
     /// Applications that could not be typed in directly.
     private lazy var failedHosts = Set(defaults.stringArray(forKey: Session.failedHostsKey) ?? [])
@@ -91,6 +93,7 @@ final class Session: @unchecked Sendable {
     }
 
     func setVietnamese(_ vietnamese: Bool, in host: String) {
+        languageInEffect = vietnamese
         if settings.remembersLanguagePerApp, !host.isEmpty {
             defaults.set(vietnamese, forKey: "language." + host)
         } else {

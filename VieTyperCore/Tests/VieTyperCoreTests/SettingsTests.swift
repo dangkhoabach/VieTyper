@@ -22,6 +22,14 @@ import Testing
         #expect(settings.method == .vni)
         #expect(settings.toggleShortcut == .controlShift)
         #expect(settings.checksSpelling)
+        #expect(settings.showsLanguageIndicator)
+    }
+
+    @Test func aLanguageLabelThatWasTurnedOffStaysOff() throws {
+        var settings = Settings()
+        settings.showsLanguageIndicator = false
+        let data = try JSONEncoder().encode(settings)
+        #expect(try JSONDecoder().decode(Settings.self, from: data).showsLanguageIndicator == false)
     }
 
     @Test func aShortcutThatWasTurnedOffStaysOff() throws {

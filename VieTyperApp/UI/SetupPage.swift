@@ -111,6 +111,10 @@ struct SetupPage: View {
                 .disabled(!store.settings.toggleShortcutEnabled)
                 .opacity(store.settings.toggleShortcutEnabled ? 1 : 0.5)
             RowDivider()
+            SwitchRow(title: "Show the language on screen",
+                      detail: "A small label by the text cursor says Vietnamese or English each time it changes.",
+                      isOn: $store.settings.showsLanguageIndicator)
+            RowDivider()
             SettingRow(title: "Leave a word as typed",
                        detail: "Tap this key alone while typing a word to turn it back into the keys you pressed.") {
                 Picker("Leave a word as typed", selection: $store.settings.plainWordKey) {

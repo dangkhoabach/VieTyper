@@ -36,6 +36,8 @@ as issues.
 
 - A shortcut switches between the two (Control-Shift unless you choose another), and so does
   the input menu.
+- A small label by the text cursor says which of the two is on each time it changes. It can be
+  turned off.
 - The choice can be remembered for each application, and an application can be set to always
   start in one or the other.
 - Optionally, a tap on a modifier key of your choice turns the word being typed back into the

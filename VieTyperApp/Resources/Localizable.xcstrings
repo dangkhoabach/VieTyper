@@ -31,6 +31,16 @@
         }
       }
     },
+    "A small label by the text cursor says Vietnamese or English each time it changes." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi lần đổi, một nhãn nhỏ cạnh con trỏ gõ cho biết đang là tiếng Việt hay tiếng Anh."
+          }
+        }
+      }
+    },
     "A tone or mark key typed right after a word changes that word." : {
       "localizations" : {
         "vi" : {
@@ -1113,6 +1123,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Từ gõ tắt"
+          }
+        }
+      }
+    },
+    "Show the language on screen" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện ngôn ngữ trên màn hình"
           }
         }
       }

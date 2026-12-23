@@ -76,6 +76,8 @@ public struct Settings: Codable, Equatable, Sendable {
     public var remembersLanguagePerApp = false
     public var toggleShortcutEnabled = true
     public var toggleShortcut = Shortcut.controlShift
+    /// A label on the screen says Vietnamese or English each time the language changes.
+    public var showsLanguageIndicator = true
     public var plainWordKey = PlainWordKey.off
     public var macrosEnabled = true
     public var macrosMatchCase = false
@@ -105,6 +107,7 @@ public struct Settings: Codable, Equatable, Sendable {
         remembersLanguagePerApp = value(.remembersLanguagePerApp, defaults.remembersLanguagePerApp)
         toggleShortcutEnabled = value(.toggleShortcutEnabled, defaults.toggleShortcutEnabled)
         toggleShortcut = value(.toggleShortcut, defaults.toggleShortcut)
+        showsLanguageIndicator = value(.showsLanguageIndicator, defaults.showsLanguageIndicator)
         plainWordKey = value(.plainWordKey, defaults.plainWordKey)
         macrosEnabled = value(.macrosEnabled, defaults.macrosEnabled)
         macrosMatchCase = value(.macrosMatchCase, defaults.macrosMatchCase)

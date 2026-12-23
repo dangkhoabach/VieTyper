@@ -28,6 +28,10 @@ final class InputController: IMKInputController {
         host = (sender as? IMKTextInput)?.bundleIdentifier() ?? ""
         configure()
         session.announce(isVietnamese)
+        // A field with a language of its own changes it without a key being pressed.
+        let changed = session.languageInEffect.map { $0 != isVietnamese } ?? false
+        session.languageInEffect = isVietnamese
+        if changed { showLanguage(sender as? IMKTextInput) }
     }
 
     override func deactivateServer(_ sender: Any!) {
@@ -63,6 +67,8 @@ final class InputController: IMKInputController {
         }
         guard event.type == .keyDown else { return false }
         watcher.keyPressed()
+        // InputMethodKit calls in on the main thread.
+        MainActor.assumeIsolated { LanguageIndicator.shared.hide() }
 
         if let shortcut, shortcut.isUsable, let code = shortcut.keyCode, event.keyCode == code, modifiers == shortcut.flags {
             toggle(client)
@@ -105,6 +111,7 @@ final class InputController: IMKInputController {
 
     @objc private func toggleFromMenu(_ sender: Any?) {
         setVietnamese(!isVietnamese)
+        showLanguage(client())
     }
 
     @objc private func openApp(_ sender: Any?) {
@@ -124,6 +131,22 @@ final class InputController: IMKInputController {
         composer.commit(client: IMKClient(client: client))
         isVietnamese.toggle()
         Session.shared.setVietnamese(isVietnamese, in: host)
+        showLanguage(client)
+    }
+
+    /// Says the language on the screen, by the caret when the application tells where it is.
+    /// Not for a change made in the VieTyper app, which shows it itself.
+    private func showLanguage(_ client: IMKTextInput?) {
+        guard Session.shared.settings.showsLanguageIndicator else { return }
+        var caret: CGRect?
+        if let client {
+            let selection = client.selectedRange()
+            if selection.location != NSNotFound {
+                caret = client.firstRect(forCharacterRange: selection, actualRange: nil)
+            }
+        }
+        let vietnamese = isVietnamese
+        MainActor.assumeIsolated { LanguageIndicator.shared.show(vietnamese: vietnamese, caret: caret) }
     }
 
     // MARK: Settings
