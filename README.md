@@ -6,7 +6,7 @@ permission, and the part that receives your keys runs sandboxed with no access t
 
 ## Status
 
-Version 1.0.0 is the first release. It has been tried on one Mac and one version of macOS
+Version 1.1.0 is the newest release. It has been tried on one Mac and one version of macOS
 only (see [What has been tried](#what-has-been-tried)); reports from other setups are welcome
 as issues.
 
@@ -20,6 +20,8 @@ as issues.
 - **Keys in any order.** A tone or mark key works wherever it is typed in the word, not only
   right after its vowel.
 - **Taking a mark back.** Typing its key again: `ass` gives `as`, `aaa` gives `aa`.
+- **Drawing a word out.** The last letter typed again keeps the word as it is: `chafooo` gives
+  `chàooo`, `owiii` gives `ơiii`.
 - **`ươ` the short way.** `uow` gives `ươ`.
 - **English words left alone.** When a word ends and is not a Vietnamese syllable, it is put
   back as the keys that were typed: `text` stays `text`. A word that is both, like `as` and
