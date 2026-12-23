@@ -4,6 +4,11 @@
 /// it reads back the letters before the caret and only replaces them when they are the word it
 /// put there. A caret moved by the mouse, an autocompletion or anything else it cannot see makes
 /// it start a new word instead of editing the wrong text.
+///
+/// One change made by the application is part of the word: a selection that begins where the
+/// last write left the caret. The address field of a browser adds the rest of an address it
+/// knows after each key and selects what it added. The word goes on before that completion, and
+/// a replacement takes the completion with it.
 public struct Composer {
     public var engine: Engine
     public private(set) var mode: OutputMode
@@ -187,7 +192,7 @@ public struct Composer {
             giveUpDirectMode()
             return handleComposition(key, client, typesControlKeys: mode == .terminal)
         }
-        if selection.length > 0 {
+        if selection.length > 0, shown.isEmpty || selection.location != caretAfterWrite {
             // Typing replaces the selection; whatever word was tracked is gone.
             engine.reset()
             forgetWord()
@@ -220,6 +225,8 @@ public struct Composer {
             return true
         case .backspace:
             guard !engine.isEmpty else { return false }
+            // The application takes away the completion it added, and the word stays as it is.
+            if selection.length > 0 { return false }
             let old = shown
             engine.deleteBackward()
             if engine.text == String(old.dropLast()) {
@@ -234,7 +241,10 @@ public struct Composer {
             guard !engine.isEmpty else { return false }
             let old = shown
             let final = finished(by: key)
-            if final != old { write(final, over: old, at: selection, client) }
+            // A completion is left for Return or an arrow to take; a character replaces it anyway.
+            var keepsCompletion = selection.length > 0
+            if case .character = key { keepsCompletion = false }
+            if final != old, !keepsCompletion { write(final, over: old, at: selection, client) }
             forgetWord()
             return false
         }
@@ -314,6 +324,7 @@ public struct Composer {
     }
 
     /// Replaces `old`, which ends at the caret, with `new`, touching only the part that differs.
+    /// What is selected after the caret, a completion, goes with the part that is replaced.
     private mutating func write(_ new: String, over old: String, at selection: TextSpan, _ client: TextClient) {
         let kept = zip(old, new).prefix { $0 == $1 }.count
         let removed = String(old.dropFirst(kept)).utf16.count
@@ -321,7 +332,7 @@ public struct Composer {
         if removed == 0 {
             if !added.isEmpty { client.insert(added, replacing: nil) }
         } else {
-            client.insert(added, replacing: TextSpan(location: selection.location - removed, length: removed))
+            client.insert(added, replacing: TextSpan(location: selection.location - removed, length: removed + selection.length))
             notYetShown.append(old)
         }
         shown = new

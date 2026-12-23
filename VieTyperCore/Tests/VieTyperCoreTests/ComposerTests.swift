@@ -23,6 +23,9 @@ final class FakeClient: TextClient {
     /// before it, until letters are added again. The caret is reported where it is.
     var showsReplacementsLate = false
     private var unitsBeforeReplacement: [UInt16]?
+    /// The address field of a browser: when what is typed begins one of these, the field adds the
+    /// rest after the caret and selects it.
+    var completions: [String] = []
     var edits = 0
 
     init(_ text: String = "") {
@@ -31,6 +34,8 @@ final class FakeClient: TextClient {
     }
 
     var text: String { String(decoding: units, as: UTF16.self) }
+    /// The text up to the caret: what was typed, without a completion selected after it.
+    var typed: String { String(decoding: units[..<caret], as: UTF16.self) }
     /// What a person would see: the text with the composition at the caret.
     var display: String {
         String(decoding: units[..<caret] + Array(composition.utf16) + units[caret...], as: UTF16.self)
@@ -68,6 +73,11 @@ final class FakeClient: TextClient {
         units.replaceSubrange(target.location..<target.location + target.length, with: Array(text.utf16))
         caret = target.location + text.utf16.count
         selected = 0
+        if !text.isEmpty, caret == units.count,
+           let whole = completions.first(where: { $0.utf16.count > caret && $0.utf16.starts(with: units) }) {
+            units = Array(whole.utf16)
+            selected = units.count - caret
+        }
         remember()
     }
 
@@ -205,6 +215,74 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
         var composer = Composer(mode: .direct)
         send("vieetj", to: &composer, client)
         #expect(client.text == "việt")
+    }
+
+    static let addresses = ["ddi.example", "vie.example", "chao.example", "ho.example", "tie.example", "wifi.example"]
+
+    @Test(arguments: [true, false])
+    func aCompletionAddedByTheApplicationDoesNotEndTheWord(trusted: Bool) {
+        let cases = [
+            ("dd", "đ"), ("ddi", "đi"), ("ddi ", "đi "), ("vieejt", "việt"), ("vieetj", "việt"), ("chaof", "chào"),
+            ("hoaf", "hoà"), ("tieengs", "tiếng"), ("xin chaof", "xin chào"), ("wifi ", "wifi "), ("tie", "tie"),
+        ]
+        for (keys, expected) in cases {
+            let client = FakeClient()
+            client.completions = Self.addresses
+            var composer = Composer(mode: .direct)
+            composer.trustsSurroundingText = trusted
+            send(keys, to: &composer, client)
+            #expect(client.typed == expected, "\(keys)")
+        }
+        // The completion stays while the word is one it completes.
+        let client = FakeClient()
+        client.completions = Self.addresses
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = trusted
+        send("vi", to: &composer, client)
+        #expect(client.text == "vie.example" && client.selected == 9)
+        send("ee", to: &composer, client)
+        #expect(client.text == "viê" && client.selected == 0)
+    }
+
+    @Test func backspaceTakesTheCompletionAndLeavesTheWord() {
+        let client = FakeClient()
+        client.completions = Self.addresses
+        var composer = Composer(mode: .direct)
+        send("vie\u{8}", to: &composer, client)
+        #expect(client.text == "vie" && client.selected == 0)
+        send("e", to: &composer, client)
+        #expect(client.text == "viê")
+        send("\u{8}\u{8}", to: &composer, client)
+        #expect(client.text == "v")
+    }
+
+    @Test func aCompletionIsLeftForTheKeyThatTakesIt() {
+        // Return opens the completed address, even when the word would be written differently.
+        let client = FakeClient()
+        client.completions = ["să.example"]
+        var composer = Composer(mode: .direct)
+        send("saw", to: &composer, client)
+        let used = composer.handle(.control("\r"), client: client)
+        #expect(!used)
+        #expect(client.text == "să.example" && client.selected == 8)
+        // A character replaces the completion, and the word is rewritten before it as anywhere else.
+        let other = FakeClient()
+        other.completions = ["să.example"]
+        var second = Composer(mode: .direct)
+        send("saw", to: &second, other)
+        #expect(other.text == "să.example" && other.selected == 8)
+        send(" ", to: &second, other)
+        #expect(other.text == "saw ")
+    }
+
+    @Test func aSelectionMadeElsewhereStillStartsANewWord() {
+        let client = FakeClient("xyz ")
+        var composer = Composer(mode: .direct)
+        send("to", to: &composer, client)
+        client.caret = 0  // the mouse
+        client.selected = 3
+        send("as", to: &composer, client)
+        #expect(client.text == "á to")
     }
 
     @Test func aWordAlreadyThereCanTakeATone() {

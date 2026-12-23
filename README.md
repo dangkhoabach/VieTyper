@@ -62,7 +62,8 @@ VieTyper has three ways, and picks one for each application:
 - **In place.** The letters already in the document are replaced as you type, so there is no
   underline under the word and nothing to confirm. Before every change VieTyper reads back what
   is before the caret, and changes it only when it is the word it put there. This is the
-  default.
+  default. A field that completes what you type and selects the rest, such as the address
+  field of a browser, is typed the same way: the completion does not end the word.
 - **Composition.** The word is held in the system's composition area until it ends. macOS draws
   an underline under it; an input method cannot turn that off. VieTyper falls back to this by
   itself, and remembers it, for an application whose text cannot be read back reliably.
