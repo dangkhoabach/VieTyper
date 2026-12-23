@@ -24,10 +24,14 @@ struct IMKClient: TextClient {
     }
 
     func setComposition(_ text: String) {
-        // The system decides how a composition is drawn: whatever style is sent, the application
-        // receives its own underline. So nothing is asked for.
+        // The word goes out with a single underline of its own. An application built on Chromium
+        // draws a composition that arrives without one on a coloured background, and the word
+        // being typed then looks selected.
+        let marked = NSAttributedString(
+            string: text,
+            attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue, .markedClauseSegment: 0])
         client.setMarkedText(
-            text,
+            marked,
             selectionRange: NSRange(location: text.utf16.count, length: 0),
             replacementRange: IMKClient.nowhere)
     }
