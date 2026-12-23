@@ -62,15 +62,21 @@ public enum Hosts {
 
     /// The mode an application starts in when the user has not chosen one. A terminal starts
     /// with a composition because it tells the input method nothing about Return, Backspace or
-    /// the arrows unless one is open, so letters typed before cannot be replaced safely; a code
-    /// editor because of the terminal inside it, which the input method cannot tell from the
-    /// editor.
+    /// the arrows unless one is open, so letters typed before cannot be replaced safely. A code
+    /// editor starts in place for the sake of its editor, though the terminal inside it cannot
+    /// be typed in place and the input method cannot tell the two apart.
     public static func defaultMode(for kind: Kind) -> OutputMode {
         switch kind {
         case .terminal: .terminal
-        case .codeEditor: .composition
-        case .chromium, .other: .direct
+        case .codeEditor, .chromium, .other: .direct
         }
+    }
+
+    /// Whether an application is moved to its fallback mode, and remembered there, once `direct`
+    /// mode gives wrong answers in it. Not a code editor: its terminal gives them, and one word
+    /// typed there would put the underline back in its editor.
+    public static func fallsBackByItself(_ kind: Kind) -> Bool {
+        kind != .codeEditor
     }
 
     /// Whether the application's answers about the text around the caret can be believed when

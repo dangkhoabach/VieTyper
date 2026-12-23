@@ -169,7 +169,7 @@ final class InputController: IMKInputController {
         let kind = HostInspector.kind(of: host)
         composer.fallbackMode = Hosts.fallbackMode(for: kind)
         composer.trustsSurroundingText = Hosts.reportsLiveText(kind)
-        composer.allowsFallback = !settings.hasFixedOutput(for: host)
+        composer.allowsFallback = !settings.hasFixedOutput(for: host) && Hosts.fallsBackByItself(kind)
         composer.setMode(session.outputMode(for: host))
         if !composer.gaveUpDirectMode { reportedFailure = false }
         isVietnamese = session.isVietnamese(in: host)

@@ -54,7 +54,10 @@ import Testing
         #expect(Hosts.kind(of: "org.example.app", carriesChromium: true) == .chromium)
         // A code editor is recognised before the framework it is built on.
         #expect(Hosts.kind(of: "com.microsoft.VSCodeInsiders", carriesChromium: true) == .codeEditor)
-        #expect(settings.outputMode(for: "com.microsoft.VSCode", kind: .codeEditor) == .composition)
+        // It is typed in place and stays so: its terminal must not put the underline back in its editor.
+        #expect(settings.outputMode(for: "com.microsoft.VSCode", kind: .codeEditor) == .direct)
+        #expect(!Hosts.fallsBackByItself(.codeEditor))
+        #expect(Hosts.fallsBackByItself(.chromium) && Hosts.fallsBackByItself(.other))
         settings.apps["com.apple.Terminal"] = AppRule(output: .composition)
         #expect(settings.outputMode(for: "com.apple.Terminal", kind: .terminal) == .composition)
         settings.forcedOutput = .direct

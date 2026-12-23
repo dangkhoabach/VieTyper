@@ -66,9 +66,10 @@ VieTyper has three ways, and picks one for each application:
 - **Composition.** The word is held in the system's composition area until it ends. macOS draws
   an underline under it; an input method cannot turn that off. VieTyper falls back to this by
   itself, and remembers it, for an application whose text cannot be read back reliably.
-  Visual Studio Code and the editors built from it start this way because of the terminal
-  inside them: it cannot be typed in place, and VieTyper cannot tell it from the editor. Set
-  them to in place if you type Vietnamese in the editor and not in that terminal.
+  Visual Studio Code and the editors built from it are the exception: they are typed in place
+  and stay so. The terminal inside them cannot be typed in place, and VieTyper cannot tell it
+  from the editor, so Vietnamese typed in that terminal comes out wrong. Set them to
+  composition if you type Vietnamese there.
 - **Terminal.** Like composition, with Return, Tab and the Control keys sent along with the
   word, because terminals drop a key pressed while a word is being composed.
 
