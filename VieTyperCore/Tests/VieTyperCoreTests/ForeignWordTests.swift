@@ -48,8 +48,9 @@ import Testing
     }
 
     /// Every word of the system dictionary, typed in Telex, comes out unchanged, or as a Vietnamese
-    /// syllable, or shortened by a doubled key. Nothing else may happen to it. With the dictionary
-    /// itself as the judge of doubled keys, only words whose shortened form is a word too stay short.
+    /// syllable (drawn out or not), or shortened by a doubled key. Nothing else may happen to it.
+    /// With the dictionary itself as the judge of doubled keys, only words whose shortened form is a
+    /// word too stay short.
     @Test func theSystemDictionaryIsNeverMangled() throws {
         guard let contents = try? String(contentsOfFile: "/usr/share/dict/words", encoding: .utf8) else { return }
         let words = contents.split(separator: "\n").map(String.init).filter { $0.allSatisfy { $0.isASCII && $0.isLetter } }

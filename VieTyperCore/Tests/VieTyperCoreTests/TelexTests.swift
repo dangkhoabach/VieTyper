@@ -101,6 +101,73 @@ import Testing
         #expect(typed("thuwongww") == "thuongw")
     }
 
+    /// The last letter typed again draws the word out, and the word keeps its marks.
+    @Test(arguments: [
+        ("chafooooooooo", "chàooooooooo"), ("chaofooo", "chàoooo"), ("chafoo", "chàoo"), ("owiii", "ơiii"),
+        ("ddiii", "điii"), ("ddepjppp", "đẹpppp"), ("uwfmmm", "ừmmm"), ("khoongggg", "khôngggg"),
+        ("vaanggg", "vânggg"), ("trowifiii", "trờiiii"), ("CHAFOOO", "CHÀOOO"), ("Chafooo", "Chàooo"),
+        ("vuiii", "vuiii"),
+        // The key that would put a circumflex on is taken back by the next one: one letter less shows.
+        ("nheseee", "nhéee"), ("quasaaa", "quáaa"),
+    ])
+    func aWordDrawnOutKeepsItsMarks(keys: String, expected: String) {
+        #expect(typed(keys) == expected)
+        #expect(composing(keys) == expected)
+        #expect(typed("ddi \(keys) nhaf") == "đi \(expected) nhà")
+    }
+
+    /// A drawn-out word still takes the tone it lacks, and a mark when a vowel was drawn out.
+    @Test(arguments: [
+        ("chaoooof", "chàoooo"), ("vuiiis", "vúiii"), ("oiiiw", "ơiii"), ("troiiiiwf", "trờiiii"),
+        ("diiid", "điii"), ("nheees", "nhée"),
+    ])
+    func aWordDrawnOutStillTakesItsMarks(keys: String, expected: String) {
+        #expect(typed(keys) == expected)
+    }
+
+    /// Nothing typed after the drawn-out letters takes a mark back or changes one, and any other
+    /// letter shows the word is not Vietnamese: the keys come back as typed.
+    @Test(arguments: [
+        "chafooon", "chafooos", "chafooof", "banana", "homomorph", "musette", "ddemmme", "ddepjppz",
+        // One more letter that does not follow its own letter is as likely another word.
+        "wifi", "hifi", "visit", "chaofo",
+        // A word with no mark is drawn out by a vowel only.
+        "apps", "inns", "butts", "gamma",
+    ])
+    func aWordDrawnOutIsNotMistakenForAnother(keys: String) {
+        #expect(typed(keys) == keys)
+    }
+
+    @Test func backspaceRemovesTheDrawnOutLettersFirst() {
+        #expect(composing("chafooo\u{8}") == "chàoo")
+        #expect(composing("chafooo\u{8}\u{8}") == "chào")
+        #expect(composing("chafooo\u{8}\u{8}\u{8}") == "chà")
+        #expect(composing("chafoo\u{8}oo") == "chàooo")
+        #expect(composing("chafoo\u{8}\u{8}\u{8}oo") == "chô")
+        #expect(typed("ddepjpp\u{8}pp") == "đẹpppp")
+    }
+
+    @Test func aWordDrawnOutIsReadBackFromTheDocument() {
+        func readBack(_ text: String, then key: Character) -> String {
+            var engine = Engine()
+            guard engine.load(text) else { return "" }
+            engine.type(key)
+            return engine.text
+        }
+        #expect(readBack("chàooo", then: "o") == "chàoooo")
+        #expect(readBack("vuiii", then: "s") == "vúiii")
+        // Two consonants at the end of a word with no mark are that word's letters.
+        #expect(readBack("app", then: "s") == "apps")
+    }
+
+    @Test func aDictionaryWordIsNotADrawnOutOne() {
+        let isEnglish: (String) -> Bool = { ["referee", "torii"].contains($0.lowercased()) }
+        #expect(typed("referee") == "rẻee")
+        #expect(typed("referee", isForeignWord: isEnglish) == "referee")
+        #expect(typed("torii", isForeignWord: isEnglish) == "torii")
+        #expect(typed("chafooo", isForeignWord: isEnglish) == "chàooo")
+    }
+
     @Test(arguments: [("asz", "a"), ("vieejtz", "viêt"), ("asf", "à"), ("asfr", "ả"), ("z", "z")])
     func tonesCanBeRemovedAndReplaced(keys: String, expected: String) {
         #expect(composing(keys) == expected)

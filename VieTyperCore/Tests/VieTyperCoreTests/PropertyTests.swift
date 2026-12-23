@@ -120,6 +120,18 @@ struct SeededGenerator: RandomNumberGenerator {
         return !stop || reading.tones.first == .acute || reading.tones.first == .dot
     }
 
+    /// A Vietnamese word, or one with its last letter typed again to draw it out: chàooo, đẹppp.
+    static func isVietnameseWordOrDrawnOut(_ text: String, _ config: EngineConfig) -> Bool {
+        var rest = Substring(text)
+        while true {
+            if isVietnameseWord(String(rest), config) { return true }
+            guard let last = rest.last, last.isASCII, rest.count > 1 else { return false }
+            let before = Character(rest[rest.index(rest.endIndex, offsetBy: -2)].lowercased())
+            guard (Letter.decomposed[before]?.base ?? before) == Character(last.lowercased()) else { return false }
+            rest = rest.dropLast()
+        }
+    }
+
     static func hasVowel(_ text: String) -> Bool {
         read(text).letters.contains { Letter.decomposed[$0].map { Letter.vowels.contains($0.base) } ?? false }
     }
@@ -234,7 +246,7 @@ struct SeededGenerator: RandomNumberGenerator {
             if reading.isASCII {
                 // Only a doubled key that took a mark back, or a key that removed the tone, shortens a word.
                 if !Self.isSubsequence(final, of: accepted) { fail("plain result is not made of the keys in order", keys, final) }
-            } else if Self.hasVowel(final), !Self.isVietnameseWord(final, config) {
+            } else if Self.hasVowel(final), !Self.isVietnameseWordOrDrawnOut(final, config) {
                 fail("marked result is not a syllable", keys, final)
             }
         }

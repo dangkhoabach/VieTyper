@@ -57,6 +57,13 @@ public struct Engine: Sendable {
     private var tookBack = false
     /// A key removed the tone (`z`, or `0` in VNI), so the word shows fewer letters than were typed.
     private var removedTone = false
+    /// The last letter typed again after the word, as people draw a word out: "chàooo", "ơiii".
+    /// These are kept apart from `letters`, so that the word under them stays a syllable and
+    /// still takes its marks and its tone.
+    private var drawnOut = ""
+    /// The first of those letters did not come right after the key of the letter it repeats:
+    /// "wifi" reads as "ừi" and one more i.
+    private var drawnOutLate = false
 
     private static let toneOwner = -1
 
@@ -73,7 +80,7 @@ public struct Engine: Sendable {
         for (index, letter) in letters.enumerated() {
             result += letter.rendered(tone: index == toneIndex ? tone : .none)
         }
-        return result
+        return result + drawnOut
     }
 
     public var isEmpty: Bool { letters.isEmpty }
@@ -107,7 +114,7 @@ public struct Engine: Sendable {
     public mutating func type(_ key: Character) -> Bool {
         guard accepts(key) else { return false }
         let lower = Character(key.lowercased())
-        if key.isLetter, locked || blocked.contains(lower) {
+        if key.isLetter, locked || blocked.contains(lower) || (!drawnOut.isEmpty && lower == letters.last?.base) {
             append(key)
             return true
         }
@@ -165,6 +172,11 @@ public struct Engine: Sendable {
     @discardableResult
     public mutating func deleteBackward() -> Bool {
         guard !letters.isEmpty else { return false }
+        if !drawnOut.isEmpty {
+            drawnOut.removeLast()
+            if keysAreKnown { rebuildKeys() }
+            return true
+        }
         let index = letters.count - 1
         let toneIndex = shape.toneIndex(in: letters, modernStyle: config.modernTonePlacement)
         letters.removeLast()
@@ -212,6 +224,8 @@ public struct Engine: Sendable {
             let upper = letters.last?.upper ?? false
             keys.append((upper ? Character(key.uppercased()) : key, Engine.toneOwner))
         }
+        for key in drawnOut { keys.append((key, Engine.toneOwner)) }
+        drawnOutLate = false
         tookBack = letters.contains(where: \.doubled)
         removedTone = false
     }
@@ -240,7 +254,11 @@ public struct Engine: Sendable {
         guard config.restoresNonVietnamese, keysAreKnown else { return text }
         // Abbreviations such as "đc" and "ĐH" have no vowel to judge by.
         guard letters.contains(where: \.isVowel) else { return text }
-        return isWord ? text : typed
+        guard isWord else { return typed }
+        // One letter more that did not follow its own letter is as likely another word: wifi, hifi.
+        if drawnOut.count == 1, drawnOutLate { return typed }
+        if !drawnOut.isEmpty, let isForeignWord, isForeignWord(typed) { return typed }
+        return text
     }
 
     public mutating func reset() {
@@ -252,6 +270,8 @@ public struct Engine: Sendable {
         keysAreKnown = true
         tookBack = false
         removedTone = false
+        drawnOut = ""
+        drawnOutLate = false
     }
 
     /// Takes over a word that is already in the document, so that a tone or mark key typed after
@@ -259,6 +279,7 @@ public struct Engine: Sendable {
     /// could have produced.
     public mutating func load(_ displayed: String) -> Bool {
         reset()
+        var toneAt: Int?
         for character in displayed {
             let lower = Character(character.lowercased())
             let upper = character != lower
@@ -266,6 +287,7 @@ public struct Engine: Sendable {
                 if parts.tone != .none {
                     guard tone == .none else { reset(); return false }
                     tone = parts.tone
+                    toneAt = letters.count
                 }
                 letters.append(Letter(base: parts.base, upper: upper, mark: parts.mark))
             } else if lower.isASCII, lower.isLetter {
@@ -277,6 +299,14 @@ public struct Engine: Sendable {
             keys.append((character, letters.count - 1))
         }
         keysAreKnown = false
+        // A word that was drawn out: the letters repeated at its end are kept apart again.
+        while letters.count > 1, !isPlausible, let last = letters.last, last.mark == .none,
+              toneAt != letters.count - 1, last.base == letters[letters.count - 2].base,
+              hasMarks || last.isVowel {
+            drawnOut = (last.upper ? last.base.uppercased() : String(last.base)) + drawnOut
+            letters.removeLast()
+        }
+        for index in keys.indices where keys[index].owner >= letters.count { keys[index].owner = Engine.toneOwner }
         locked = !isPlausible
         return true
     }
@@ -300,6 +330,11 @@ public struct Engine: Sendable {
         return tone == .none || tone.fitsStopCoda || !shape.hasStopCoda
     }
 
+    /// A word that was drawn out still takes the tone it lacks, and the mark it lacks when the
+    /// letter drawn out is a vowel: chaooof is chàooo, oiiiw is ơiii. Nothing typed after it takes
+    /// a mark back or changes one: the n and the a that end "banana" are letters.
+    private var takesMarks: Bool { drawnOut.isEmpty || letters.last?.isVowel == true }
+
     private func couldBeSyllable(_ candidate: [Letter]) -> Bool {
         !config.checksSpelling || table.canBecomeSyllable(candidate)
     }
@@ -308,12 +343,34 @@ public struct Engine: Sendable {
     /// marks typed so far come off and the keys show as they were typed.
     private mutating func append(_ key: Character, doubled: Bool = false) {
         let lower = Character(key.lowercased())
+        if !drawnOut.isEmpty {
+            if lower == letters.last?.base {
+                drawnOut.append(key)
+                keys.append((key, Engine.toneOwner))
+                return
+            }
+            // Another letter after them: the word is not one drawn out, and they are letters
+            // like any other.
+            letters += drawnOut.map { Letter(base: Character($0.lowercased()), upper: $0.isUppercase) }
+            drawnOut = ""
+        }
         letters.append(Letter(base: lower, upper: key != lower, doubled: doubled))
         keys.append((key, letters.count - 1))
         guard !locked else { return }
         // A key that has just taken a horn back must not bring it in again.
         if !doubled { completeHorn() }
         guard !isPlausible else { return }
+        // The last letter typed again draws the word out and leaves it as it is: chafooo is chàooo.
+        // A word with no mark yet is drawn out by a vowel only: "app" and "inn" end in two
+        // consonants, and the s after them is a letter.
+        if letters.count > 1, letters[letters.count - 2].base == lower, hasMarks || Letter.vowels.contains(lower) {
+            let before = keys[keys.count - 2]
+            drawnOutLate = before.owner != letters.count - 2 || Character(before.key.lowercased()) != lower
+            letters.removeLast()
+            keys[keys.count - 1].owner = Engine.toneOwner
+            drawnOut = String(key)
+            return
+        }
         // A word without a vowel is an abbreviation ("đc", "ĐH"): its stroke stays.
         if hasMarks || removedTone, keysAreKnown, config.checksSpelling, letters.contains(where: \.isVowel) {
             letters = keys.map { Letter(base: Character($0.key.lowercased()), upper: $0.key.isUppercase) }
@@ -333,7 +390,7 @@ public struct Engine: Sendable {
     }
 
     private mutating func setTone(_ newTone: Tone, _ key: Character) -> Bool {
-        guard letters.contains(where: \.isVowel) else { return false }
+        guard letters.contains(where: \.isVowel), drawnOut.isEmpty || tone == .none else { return false }
         if tone == newTone { return takeBack(key) { $0.tone = .none } }
         if config.checksSpelling, shape.hasStopCoda, !newTone.fitsStopCoda { return false }
         tone = newTone
@@ -342,7 +399,7 @@ public struct Engine: Sendable {
     }
 
     private mutating func removeTone(_ key: Character) -> Bool {
-        guard tone != .none else { return false }
+        guard tone != .none, drawnOut.isEmpty else { return false }
         tone = .none
         removedTone = true
         keys.append((key, Engine.toneOwner))
@@ -350,6 +407,7 @@ public struct Engine: Sendable {
     }
 
     private mutating func setCircumflex(on bases: Set<Character>, _ key: Character) -> Bool {
+        guard takesMarks else { return false }
         let targets = shape.vowels.filter { bases.contains(letters[$0].base) }
         for index in targets.reversed() where letters[index].mark != .circumflex {
             var candidate = letters
@@ -373,6 +431,7 @@ public struct Engine: Sendable {
     }
 
     private mutating func setHornOrBreve(_ marks: Set<Mark>, _ key: Character) -> Bool {
+        guard takesMarks else { return false }
         let vowels = shape.vowels
         var candidates: [[Letter]] = []
         func candidate(_ changes: [(Int, Mark)]) -> [Letter] {
@@ -418,7 +477,7 @@ public struct Engine: Sendable {
 
     /// A `w` with no vowel to mark types "ư"; a second `w` turns it back into "w".
     private mutating func typeLoneW(_ key: Character) -> Bool {
-        guard config.method == .telex else { return false }
+        guard config.method == .telex, drawnOut.isEmpty else { return false }
         if let last = letters.last, last.fromLoneW {
             return takeBack(key) { $0.letters.removeLast() }
         }
@@ -433,7 +492,7 @@ public struct Engine: Sendable {
     /// The key makes the "d" that begins the word a "đ", wherever in the word it is typed:
     /// dduowcj, duowcjd and duocdwj are all được.
     private mutating func setStroke(_ key: Character) -> Bool {
-        guard let first = letters.first, first.base == "d" else { return false }
+        guard takesMarks, let first = letters.first, first.base == "d" else { return false }
         if first.mark == .stroke { return takeBack(key) { $0.letters[0].mark = .none } }
         var candidate = letters
         candidate[0].mark = .stroke
@@ -445,6 +504,7 @@ public struct Engine: Sendable {
 
     /// The same key typed again undoes its mark and stays in the word as a plain character.
     private mutating func takeBack(_ key: Character, _ undo: (inout Engine) -> Void) -> Bool {
+        guard drawnOut.isEmpty else { return false }
         undo(&self)
         blocked.insert(Character(key.lowercased()))
         tookBack = true
