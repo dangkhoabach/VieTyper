@@ -89,10 +89,21 @@ VieTyper types in them at first.
 program as you type them, and when a key changes letters that are already there, VieTyper sends
 the Backspace key for them and writes them again, the way a hand would. Nothing is underlined
 and nothing is held back. Sending a key to another program is something macOS allows only with
-the Accessibility permission, so the switch is off at first, and macOS asks when you turn it
-on: allow VieTyper under System Settings › Privacy & Security › Accessibility. The permission
-is used for those keys and nothing else, and only in an application that reports nothing about
-its text.
+the Accessibility permission, so the switch is off at first. The permission is used for those
+keys and nothing else, and only in an application that reports nothing about its text.
+
+How the permission is given depends on the macOS version:
+
+- **Up to macOS 27.2**, macOS asks when you turn the switch on: allow VieTyper under System
+  Settings › Privacy & Security › Accessibility.
+- **From macOS 27.3**, macOS no longer asks, and calls the permission System & App Protection
+  Override. Press **Open System Settings…** next to the switch, and on the page that opens
+  press **+**, choose **VieTyperIM** under Recently Requested, and then **Override System
+  Protections**. VieTyperIM is only on that menu for a while after the button was pressed.
+  macOS words that choice as letting the program control the whole Mac, because it is the same
+  permission whatever the program does with it. The other choice, Choose Apps, allows the keys
+  in the applications you pick only, and VieTyper then types in place in those and the
+  ordinary way everywhere else; it has not been tested.
 
 What to know about it:
 

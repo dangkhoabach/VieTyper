@@ -133,7 +133,7 @@ struct SetupPage: View {
     private var privacyCard: some View {
         SettingsCard(title: "Privacy") {
             fact("hand.raised", "No Accessibility or Input Monitoring permission",
-                 "VieTyper is an input source of macOS. The system hands it the keys of the text field you are typing in, and no others. Only typing in place in Windows programs, which is off until you turn it on, asks for Accessibility.")
+                 "VieTyper is an input source of macOS. The system hands it the keys of the text field you are typing in, and no others. Only typing in place in Windows programs, which is off until you turn it on, asks for the permission to send keys.")
             RowDivider()
             fact("lock", "Nothing you type is stored or sent",
                  "Your settings and text shortcuts stay in a file on this Mac. The only connection VieTyper makes is to look for its own updates.")

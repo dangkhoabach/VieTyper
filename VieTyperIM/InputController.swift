@@ -197,8 +197,8 @@ final class InputController: IMKInputController {
         // The way the user chose for an application is kept, whatever it reports.
         let keys = KeyWriter.shared
         if settings.typesWithKeys, mode == .direct || !settings.hasFixedOutput(for: host) {
-            composer.rewritesWithKeys = keys.isAllowed
-            if keys.isAllowed { keys.watchPointer() }
+            composer.rewritesWithKeys = keys.isAllowed(in: host)
+            if composer.rewritesWithKeys { keys.watchPointer() }
         } else {
             composer.rewritesWithKeys = false
         }

@@ -3,7 +3,8 @@ import VieTyperCore
 
 /// Sends keys to the application that has the keyboard, for one whose text cannot be replaced:
 /// a Windows program run by Wine. macOS lets a program send keys only when the user has allowed
-/// it under Privacy & Security, Accessibility. Used on the main thread only.
+/// it under Privacy & Security: Accessibility, or System & App Protection Override from
+/// macOS 27.3. Used on the main thread only.
 final class KeyWriter: @unchecked Sendable {
     static let shared = KeyWriter()
 
@@ -20,8 +21,26 @@ final class KeyWriter: @unchecked Sendable {
     /// the permission and take it away while the input method runs.
     var isAllowed: Bool { AXIsProcessTrusted() || CGPreflightPostEventAccess() }
 
-    /// Has macOS ask the user and list the input method under Accessibility. By itself the input
-    /// method asks once each time it runs; the app's button asks `again`.
+    /// Whether macOS lets the input method send keys to `application`, a bundle identifier. From
+    /// macOS 27.3 the user can allow it for some applications only, and `isAllowed` is true as
+    /// soon as there is one of them.
+    func isAllowed(in application: String) -> Bool {
+        guard isAllowed else { return false }
+        guard !application.isEmpty, let option = KeyWriter.applicationOption else { return true }
+        return AXIsProcessTrustedWithOptions([option: application] as CFDictionary)
+    }
+
+    /// `kAXTrustedCheckOptionTargetBundleIdentifier`, which macOS 27.3 added. Looked up by name
+    /// while running, so this builds with an older SDK, and is nil on an older macOS.
+    private static let applicationOption: String? = {
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "kAXTrustedCheckOptionTargetBundleIdentifier") else { return nil }
+        return symbol.assumingMemoryBound(to: CFString?.self).pointee as String?
+    }()
+
+    /// Has macOS note that the input method asked. Up to macOS 27.2 it shows its request and
+    /// lists the input method under Accessibility. From 27.3 it shows nothing, and offers the
+    /// input method under Recently Requested for the user to add. By itself the input method
+    /// asks once each time it runs; the app's button asks `again`.
     func askToBeAllowed(again: Bool = false) {
         guard again || !asked else { return }
         asked = true

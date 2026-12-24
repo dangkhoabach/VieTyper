@@ -107,16 +107,6 @@
         }
       }
     },
-    "Accessibility permission" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quyền Trợ năng"
-          }
-        }
-      }
-    },
     "Add App" : {
       "localizations" : {
         "vi" : {
@@ -817,6 +807,16 @@
         }
       }
     },
+    "Not allowed yet, and macOS does not ask. Press the button, then in System & App Protection Override press +, choose VieTyperIM under Recently Requested, and then Override System Protections." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa được phép, và macOS không hỏi. Bấm nút bên cạnh, rồi trong Ghi đè biện pháp bảo vệ hệ thống & ứng dụng bấm +, chọn VieTyperIM dưới Đã yêu cầu gần đây, sau đó chọn Ghi đè biện pháp bảo vệ hệ thống."
+          }
+        }
+      }
+    },
     "Not allowed yet. macOS lets a program send keys only with this permission: turn VieTyper on under Privacy & Security › Accessibility." : {
       "localizations" : {
         "vi" : {
@@ -927,16 +927,6 @@
         }
       }
     },
-    "Open Accessibility Settings…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mở cài đặt Trợ năng…"
-          }
-        }
-      }
-    },
     "Open at login" : {
       "localizations" : {
         "vi" : {
@@ -957,6 +947,16 @@
         }
       }
     },
+    "Open System Settings…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt hệ thống…"
+          }
+        }
+      }
+    },
     "Option (⌥)" : {
       "localizations" : {
         "vi" : {
@@ -973,6 +973,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tuỳ chọn"
+          }
+        }
+      }
+    },
+    "Permission to send keys" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền gửi phím"
           }
         }
       }
@@ -1787,12 +1797,12 @@
         }
       }
     },
-    "VieTyper is an input source of macOS. The system hands it the keys of the text field you are typing in, and no others. Only typing in place in Windows programs, which is off until you turn it on, asks for Accessibility." : {
+    "VieTyper is an input source of macOS. The system hands it the keys of the text field you are typing in, and no others. Only typing in place in Windows programs, which is off until you turn it on, asks for the permission to send keys." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VieTyper là một nguồn đầu vào của macOS. Hệ thống chỉ chuyển cho nó các phím của ô văn bản bạn đang gõ, không gì khác. Chỉ riêng việc gõ tại chỗ trong chương trình Windows, vốn tắt cho tới khi bạn bật, mới xin quyền Trợ năng."
+            "value" : "VieTyper là một nguồn đầu vào của macOS. Hệ thống chỉ chuyển cho nó các phím của ô văn bản bạn đang gõ, không gì khác. Chỉ riêng việc gõ tại chỗ trong chương trình Windows, vốn tắt cho tới khi bạn bật, mới xin quyền gửi phím."
           }
         }
       }

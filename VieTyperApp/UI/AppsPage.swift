@@ -36,11 +36,16 @@ struct AppsPage: View {
                       isOn: $store.settings.typesWithKeys)
             if store.settings.typesWithKeys {
                 RowDivider()
-                SettingRow(title: "Accessibility permission", detail: permissionDetail) {
+                SettingRow(title: "Permission to send keys", detail: permissionDetail) {
                     if keyPermission.isAllowed != true {
-                        Button("Open Accessibility Settings…") {
+                        Button("Open System Settings…") {
                             keyPermission.request()
-                            openAccessibilitySettings()
+                            // From macOS 27.3 the page offers the input method only when it had
+                            // asked before the page loaded.
+                            Task {
+                                try? await Task.sleep(for: .milliseconds(400))
+                                openPermissionSettings()
+                            }
                         }
                         .quietButton()
                     }
@@ -58,13 +63,23 @@ struct AppsPage: View {
 
     private var permissionDetail: LocalizedStringKey {
         switch keyPermission.isAllowed {
-        case true?: "Allowed. VieTyper can send keys."
-        case false?: "Not allowed yet. macOS lets a program send keys only with this permission: turn VieTyper on under Privacy & Security › Accessibility."
-        case nil: "VieTyper answers when it is the input source in use."
+        case true?:
+            return "Allowed. VieTyper can send keys."
+        case false?:
+            // macOS 27.3 moved the permission to a page of its own, stopped asking for it, and
+            // has the user add the program by hand. The names are the ones System Settings shows.
+            if #available(macOS 27.3, *) {
+                return "Not allowed yet, and macOS does not ask. Press the button, then in System & App Protection Override press +, choose VieTyperIM under Recently Requested, and then Override System Protections."
+            }
+            return "Not allowed yet. macOS lets a program send keys only with this permission: turn VieTyper on under Privacy & Security › Accessibility."
+        case nil:
+            return "VieTyper answers when it is the input source in use."
         }
     }
 
-    private func openAccessibilitySettings() {
+    /// Opens the page of the permission: Accessibility, which macOS 27.3 shows as System & App
+    /// Protection Override under the same address.
+    private func openPermissionSettings() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") else { return }
         NSWorkspace.shared.open(url)
     }

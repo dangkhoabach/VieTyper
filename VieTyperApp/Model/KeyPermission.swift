@@ -44,8 +44,8 @@ final class KeyPermission {
 
     func ask() { send(Messages.report) }
 
-    /// Has the input method ask macOS for the permission, which also lists it under Accessibility
-    /// in System Settings for the user to turn on.
+    /// Has the input method ask macOS for the permission, which makes System Settings list or
+    /// offer it on the page of the permission, for the user to allow.
     func request() {
         DistributedNotificationCenter.default().postNotificationName(
             Notification.Name(Messages.askKeysPermission), object: nil, userInfo: nil, deliverImmediately: true)
