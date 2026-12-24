@@ -8,7 +8,7 @@ program run by Wine, which asks for the Accessibility permission.
 
 ## Status
 
-Version 1.1.1 is the newest release. It has been tried on one Mac and one version of macOS
+Version 1.1.2 is the newest release. It has been tried on one Mac and one version of macOS
 only (see [What has been tried](#what-has-been-tried)); reports from other setups are welcome
 as issues.
 
