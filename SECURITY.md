@@ -48,6 +48,16 @@ VieTyper uses InputMethodKit, the system's own interface for input methods. It a
 Accessibility and no Input Monitoring permission, and gets no keys while another input source
 is selected.
 
+One setting changes that, and it is off until the user turns it on: typing in place in a
+Windows program run by Wine. Such a program cannot be told to replace text, so the input method
+sends it keys: Backspace for the letters to take away, F20 to stand for the letters it then
+writes through InputMethodKit, and the key the user pressed once more when it has to come after
+them. macOS allows a program to send keys only with the Accessibility permission, which the
+user gives to the input method in System Settings. The permission would also let a program
+read and drive other applications; VieTyper uses it to send those keys and for nothing else.
+With the setting on, the input method also hears when the pointer is pressed, anywhere, and
+nothing more about it: a press ends the word being typed.
+
 What is typed is never written to a file, a log or the pasteboard, and is kept in memory only
 for the word being typed. The log carries the bundle identifier of an application whose text
 could not be edited in place, never the text.
@@ -68,6 +78,8 @@ These are in scope:
   the settings folder.
 - **Settings:** a crafted settings file making the input method do anything but type
   differently, or stopping it from starting.
+- **Keys sent:** the input method sending a key other than the ones named above, sending keys
+  with the setting off, or using the Accessibility permission for anything else.
 - **Installing:** the app putting anything but its own input method into
   `~/Library/Input Methods`, or being led to replace or delete something else there.
 - **Updates:** installing an update that is not signed with the release key.

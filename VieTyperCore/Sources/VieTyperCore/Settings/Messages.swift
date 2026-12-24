@@ -11,6 +11,15 @@ public enum Messages {
     /// them again.
     public static let forgetApplications = "com.dangkhoabach.vietyper.forget-applications"
 
+    /// To the input method: have macOS ask the user to let it send keys. The permission is the
+    /// input method's own, so the app cannot ask in its place.
+    public static let askKeysPermission = "com.dangkhoabach.vietyper.ask-keys-permission"
+    /// From the input method: whether macOS lets it send keys. The object is `allowed` or
+    /// `notAllowed`. Sent with every answer to `report`.
+    public static let keysPermission = "com.dangkhoabach.vietyper.keys-permission"
+
+    public static let allowed = "allowed"
+    public static let notAllowed = "notAllowed"
     public static let vietnamese = "vietnamese"
     public static let english = "english"
     public static let toggle = "toggle"

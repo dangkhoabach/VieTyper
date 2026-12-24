@@ -5,6 +5,8 @@ import VieTyperCore
 /// The application that has the keyboard, as InputMethodKit hands it over.
 struct IMKClient: TextClient {
     let client: IMKTextInput
+    /// The key being handled, for an application that is typed in with keys.
+    var key: NSEvent?
 
     private static let nowhere = NSRange(location: NSNotFound, length: NSNotFound)
 
@@ -21,6 +23,10 @@ struct IMKClient: TextClient {
     func insert(_ text: String, replacing range: TextSpan?) {
         let target = range.map { NSRange(location: $0.location, length: $0.length) } ?? IMKClient.nowhere
         client.insertText(text, replacementRange: target)
+    }
+
+    func rewrite(last count: Int, with text: String, repeatsKey: Bool) {
+        KeyWriter.shared.rewrite(last: count, with: text, thenAgain: repeatsKey ? key : nil)
     }
 
     func setComposition(_ text: String) {

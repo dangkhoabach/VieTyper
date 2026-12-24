@@ -3,6 +3,8 @@
 An open-source Vietnamese input method for macOS. It is built on InputMethodKit, the system's
 own interface for input methods, so it needs no Accessibility and no Input Monitoring
 permission, and the part that receives your keys runs sandboxed with no access to the network.
+One thing is the exception, and it is off until you turn it on: typing in place in a Windows
+program run by Wine, which asks for the Accessibility permission.
 
 ## Status
 
@@ -76,12 +78,30 @@ VieTyper has three ways, and picks one for each application:
 
 You can choose the way for any application yourself.
 
-A Windows program run by Wine can only be given a word once it is finished, and many such
-programs show nothing of the word until then: the ones built on Chromium, Steam among them. For
-a program run by Wine VieTyper shows the word being typed in a small label of its own near the
-bottom of the screen, and the word enters the field when it ends. Steam then changes the letters
-that the Western European code page lacks (ă arrives as a, ế as a question mark); that happens
-on the Windows side, after VieTyper has handed the word over.
+**Windows programs run by Wine**
+
+A Windows program run by Wine, CrossOver or an application built on them tells an input method
+nothing about its text, and can only be given a word once it is finished. Many such programs
+show nothing of the word until then: the ones built on Chromium, Steam among them. That is how
+VieTyper types in them at first.
+
+**Type in place in Windows programs**, on the Apps page, changes that. Letters go to the
+program as you type them, and when a key changes letters that are already there, VieTyper sends
+the Backspace key for them and writes them again, the way a hand would. Nothing is underlined
+and nothing is held back. Sending a key to another program is something macOS allows only with
+the Accessibility permission, so the switch is off at first, and macOS asks when you turn it
+on: allow VieTyper under System Settings › Privacy & Security › Accessibility. The permission
+is used for those keys and nothing else, and only in an application that reports nothing about
+its text.
+
+What to know about it:
+
+- VieTyper cannot see the text of such a program, so it goes by what it typed. A press of the
+  pointer ends the word being typed, because the caret may have moved.
+- A word that turns out not to be Vietnamese is put back when a key that types something ends
+  it, such as Space or Return. Before a shortcut or an arrow key it stays as it is.
+- Steam changes the letters that the Western European code page lacks (ă arrives as a, ế as a
+  question mark). That happens on the Windows side, after VieTyper has handed the letters over.
 
 ### What has been tried
 
@@ -124,6 +144,10 @@ Trash.
 
 - The input method runs in the App Sandbox without a network entitlement: it cannot send
   anything anywhere.
+- It asks for no permission, unless you turn on typing in place in Windows programs: that
+  needs Accessibility, which lets the input method send keys. It sends Backspace, one key that
+  stands for the letters it then writes, and the key you pressed once more; it reads nothing
+  with it.
 - What you type is never written to a file, a log or the pasteboard. It is kept in memory for
   the word being typed and no longer.
 - No account, no telemetry, no analytics.

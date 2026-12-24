@@ -71,6 +71,16 @@
         }
       }
     },
+    "A Windows program run by Wine or CrossOver can only be given a finished word, and many show nothing of it until then. With this on, VieTyper corrects the word in the program as you type, with Backspace keys it sends itself." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chương trình Windows chạy qua Wine hoặc CrossOver chỉ nhận được từ đã gõ xong, và nhiều chương trình không hiện gì cho tới lúc đó. Khi bật, VieTyper sửa từ ngay trong chương trình lúc bạn gõ, bằng các phím Backspace do nó tự gửi."
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "vi" : {
@@ -93,6 +103,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giới thiệu VieTyper"
+          }
+        }
+      }
+    },
+    "Accessibility permission" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền Trợ năng"
           }
         }
       }
@@ -143,6 +163,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thêm VieTyper vào danh sách nguồn đầu vào của bạn."
+          }
+        }
+      }
+    },
+    "Allowed. VieTyper can send keys." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cho phép. VieTyper gửi được phím."
           }
         }
       }
@@ -787,6 +817,16 @@
         }
       }
     },
+    "Not allowed yet. macOS lets a program send keys only with this permission: turn VieTyper on under Privacy & Security › Accessibility." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa cho phép. macOS chỉ cho một chương trình gửi phím khi có quyền này: bật VieTyper trong Quyền riêng tư & Bảo mật › Trợ năng."
+          }
+        }
+      }
+    },
     "Not done yet" : {
       "localizations" : {
         "vi" : {
@@ -883,6 +923,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Một từ chỉ gồm chữ cái. Từ được thay khi bạn gõ xong từ đó."
+          }
+        }
+      }
+    },
+    "Open Accessibility Settings…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở cài đặt Trợ năng…"
           }
         }
       }
@@ -1487,6 +1537,16 @@
         }
       }
     },
+    "Type in place in Windows programs" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ tại chỗ trong chương trình Windows"
+          }
+        }
+      }
+    },
     "Type the digit after the letters. Type it twice to get the digit itself." : {
       "localizations" : {
         "vi" : {
@@ -1717,12 +1777,22 @@
         }
       }
     },
-    "VieTyper is an input source of macOS. The system hands it the keys of the text field you are typing in, and no others." : {
+    "VieTyper answers when it is the input source in use." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VieTyper là một nguồn đầu vào của macOS. Hệ thống chỉ chuyển cho nó các phím của ô văn bản bạn đang gõ, không gì khác."
+            "value" : "VieTyper trả lời khi nó là nguồn đầu vào đang dùng."
+          }
+        }
+      }
+    },
+    "VieTyper is an input source of macOS. The system hands it the keys of the text field you are typing in, and no others. Only typing in place in Windows programs, which is off until you turn it on, asks for Accessibility." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VieTyper là một nguồn đầu vào của macOS. Hệ thống chỉ chuyển cho nó các phím của ô văn bản bạn đang gõ, không gì khác. Chỉ riêng việc gõ tại chỗ trong chương trình Windows, vốn tắt cho tới khi bạn bật, mới xin quyền Trợ năng."
           }
         }
       }
@@ -1793,6 +1863,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trang web"
+          }
+        }
+      }
+    },
+    "Windows programs" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chương trình Windows"
           }
         }
       }

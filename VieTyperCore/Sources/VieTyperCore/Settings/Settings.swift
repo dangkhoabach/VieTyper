@@ -79,6 +79,10 @@ public struct Settings: Codable, Equatable, Sendable {
     /// A label on the screen says Vietnamese or English each time the language changes.
     public var showsLanguageIndicator = true
     public var plainWordKey = PlainWordKey.off
+    /// An application that reports nothing about its text, a Windows program run by Wine, is
+    /// typed in with keys: the input method sends Backspace and the letters again. It needs the
+    /// Accessibility permission, so it is off until the user turns it on.
+    public var typesWithKeys = false
     public var macrosEnabled = true
     public var macrosMatchCase = false
     public var macros: [Macro] = []
@@ -109,6 +113,7 @@ public struct Settings: Codable, Equatable, Sendable {
         toggleShortcut = value(.toggleShortcut, defaults.toggleShortcut)
         showsLanguageIndicator = value(.showsLanguageIndicator, defaults.showsLanguageIndicator)
         plainWordKey = value(.plainWordKey, defaults.plainWordKey)
+        typesWithKeys = value(.typesWithKeys, defaults.typesWithKeys)
         macrosEnabled = value(.macrosEnabled, defaults.macrosEnabled)
         macrosMatchCase = value(.macrosMatchCase, defaults.macrosMatchCase)
         macros = value(.macros, defaults.macros)

@@ -19,6 +19,16 @@ public protocol TextClient {
     func insert(_ text: String, replacing range: TextSpan?)
     /// Shows `text` as the word still being composed. An empty string removes it.
     func setComposition(_ text: String)
+    /// Has the application take away the `count` characters before the caret the way the Backspace
+    /// key does, and writes `text` where they were. For an application whose text cannot be
+    /// replaced from outside. With `repeatsKey` the key being handled is not used up by this: it
+    /// is pressed again once the text is in.
+    func rewrite(last count: Int, with text: String, repeatsKey: Bool)
+}
+
+extension TextClient {
+    /// Only an application that reports no selection is rewritten with keys.
+    public func rewrite(last count: Int, with text: String, repeatsKey: Bool) {}
 }
 
 /// A key as the composer sees it.

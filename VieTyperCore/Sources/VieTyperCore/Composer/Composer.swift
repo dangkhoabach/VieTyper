@@ -9,6 +9,11 @@
 /// last write left the caret. The address field of a browser adds the rest of an address it
 /// knows after each key and selects what it added. The word goes on before that completion, and
 /// a replacement takes the completion with it.
+///
+/// An application that reports no selection at all cannot be read or replaced: a Windows program
+/// run by Wine is one. When the owner can send keys (`rewritesWithKeys`), a word is corrected
+/// there the way a hand would do it, with Backspace and the letters again, and the composer has
+/// only its own memory of the word to go by.
 public struct Composer {
     public var engine: Engine
     public private(set) var mode: OutputMode
@@ -33,6 +38,10 @@ public struct Composer {
     /// the user chose that mode for the application; an application that reports no selection at
     /// all is left in any case, since nothing can be replaced in it.
     public var allowsFallback = true
+    /// Whether an application that reports no selection is typed in with keys: letters go to it
+    /// as they are typed, and a change to letters already there is made by `TextClient.rewrite`.
+    /// Without it such an application gets a composition, which it may not show.
+    public var rewritesWithKeys = false
     /// Set when an application could not be driven in `direct` mode and the composer changed to
     /// `fallbackMode` on its own. The owner reads it to remember that for the application.
     public private(set) var gaveUpDirectMode = false
@@ -43,6 +52,9 @@ public struct Composer {
     private var caretAfterWrite: Int?
     /// Direct mode: what the word was before each replacement the application has not shown yet.
     private var notYetShown: [String] = []
+    /// The word is in an application that is typed in with keys. Such an application can ask for
+    /// a commit after every key it takes itself (Wine does), which says nothing about the word.
+    public private(set) var keyed = false
     /// Direct mode: read-backs that did not match in a row.
     private var mismatches = 0
     /// Direct mode: read-backs that did not match although the key came too soon after the last
@@ -53,9 +65,8 @@ public struct Composer {
     /// Composition mode: where the caret has to be for the word that is passing through to still
     /// be the one being typed.
     private var passingCaret = 0
-    /// Composition mode: the text last shown as the composition, empty when none is open. Some
-    /// applications do not draw it, so the owner may have to show it itself.
-    public private(set) var composed = ""
+    /// Composition mode: the text last shown as the composition.
+    private var composed = ""
     /// The user asked for the rest of this word as plain keys (`leaveWordPlain`).
     private var plain = false
     /// Where the caret has to be for that word to still be the one being typed; nil when the
@@ -108,6 +119,8 @@ public struct Composer {
             if staysPlain(key, client) { return false }
             plain = false
         }
+        // A terminal reports no selection either, and has a mode of its own.
+        if rewritesWithKeys, mode != .terminal, client.selection() == nil { return handleWithKeys(key, client) }
         switch mode {
         case .direct: return handleDirect(key, client)
         case .composition: return handleComposition(key, client)
@@ -117,7 +130,7 @@ public struct Composer {
 
     /// Ends the word without a key: the application lost the keyboard or asked for a commit.
     public mutating func commit(client: TextClient) {
-        if mode != .direct, !engine.isEmpty {
+        if mode != .direct, !keyed, !engine.isEmpty {
             client.insert(engine.finish(isForeignWord: isForeignWord), replacing: nil)
         }
         reset()
@@ -143,7 +156,10 @@ public struct Composer {
         let typed = engine.typedKeys ?? engine.text
         let selection = client.selection()
         let caret: Int?
-        if mode == .direct {
+        if keyed {
+            if typed != shown { rewrite(typed, over: shown, client) }
+            caret = nil
+        } else if mode == .direct {
             guard let selection, selection.length == 0, confirmShown(before: selection, client) else {
                 reset()
                 return false
@@ -184,6 +200,7 @@ public struct Composer {
 
     private mutating func forgetWord() {
         shown = ""
+        keyed = false
         caretAfterWrite = nil
         notYetShown.removeAll()
     }
@@ -346,6 +363,63 @@ public struct Composer {
         unexplained = 0
         mode = fallbackMode == .direct ? .composition : fallbackMode
         gaveUpDirectMode = true
+    }
+
+    // MARK: Typing with keys
+
+    /// The pointer was pressed somewhere: the caret may be in another place, and a word typed
+    /// with keys cannot be checked against the application.
+    public mutating func pointerPressed() {
+        if keyed { reset() }
+    }
+
+    private mutating func handleWithKeys(_ key: Key, _ client: TextClient) -> Bool {
+        if !keyed {
+            // Whatever was being typed another way does not belong to this application.
+            reset()
+        }
+        switch key {
+        case .character(let character) where engine.accepts(character):
+            let old = shown
+            engine.type(character)
+            keyed = true
+            if engine.text == old + String(character) {
+                // One letter more: the key types it.
+                shown = engine.text
+                return false
+            }
+            rewrite(engine.text, over: old, client)
+            return true
+        case .backspace:
+            guard !engine.isEmpty else { return false }
+            let old = shown
+            engine.deleteBackward()
+            if engine.text == String(old.dropLast()) {
+                shown = engine.text
+                if engine.isEmpty { keyed = false }
+                return false
+            }
+            rewrite(engine.text, over: old, client)
+            return true
+        case .character, .control, .other:
+            guard !engine.isEmpty else { return false }
+            let old = shown
+            let final = finished(by: key)
+            // The key comes after the word it ends, so it is pressed again behind the letters.
+            // Only a key that types something is: a shortcut pressed again could mean another
+            // thing, so before one the word stays as it is.
+            let changes = final != old && key.isSeparator
+            if changes { rewrite(final, over: old, client, repeatsKey: true) }
+            forgetWord()
+            return changes
+        }
+    }
+
+    /// Changes `old`, which the application has before its caret, into `new` with keys.
+    private mutating func rewrite(_ new: String, over old: String, _ client: TextClient, repeatsKey: Bool = false) {
+        let kept = zip(old, new).prefix { $0 == $1 }.count
+        client.rewrite(last: old.count - kept, with: String(new.dropFirst(kept)), repeatsKey: repeatsKey)
+        shown = new
     }
 
     // MARK: Composition mode

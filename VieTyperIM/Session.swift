@@ -29,6 +29,10 @@ final class Session: @unchecked Sendable {
         center.addObserver(forName: .init(Messages.forgetApplications), object: nil, queue: .main) { _ in
             Session.shared.forgetFailedHosts()
         }
+        center.addObserver(forName: .init(Messages.askKeysPermission), object: nil, queue: .main) { _ in
+            KeyWriter.shared.askToBeAllowed(again: true)
+            KeyWriter.shared.announce()
+        }
         center.addObserver(forName: .init(Messages.setLanguage), object: nil, queue: .main) { note in
             Session.shared.receive(note.object as? String ?? "")
         }
@@ -44,6 +48,8 @@ final class Session: @unchecked Sendable {
         stamp = modified
         settings = Settings.load()
         generation += 1
+        // Asked for while the user is at the switch, not at the first key typed afterwards.
+        if settings.typesWithKeys, !KeyWriter.shared.isAllowed { KeyWriter.shared.askToBeAllowed() }
     }
 
     private func modificationDate() -> Date? {
@@ -115,7 +121,9 @@ final class Session: @unchecked Sendable {
         case Messages.vietnamese: setLanguage(true)
         case Messages.english: setLanguage(false)
         case Messages.toggle: setLanguage(!(active?.isVietnamese ?? isVietnamese(in: "")))
-        case Messages.report: announce(active?.isVietnamese ?? isVietnamese(in: ""))
+        case Messages.report:
+            announce(active?.isVietnamese ?? isVietnamese(in: ""))
+            KeyWriter.shared.announce()
         default: break
         }
     }

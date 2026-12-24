@@ -27,6 +27,11 @@ final class FakeClient: TextClient {
     /// rest after the caret and selects it.
     var completions: [String] = []
     var edits = 0
+    /// How often the application was rewritten with keys, and how many Backspaces that took.
+    var rewrites = 0
+    var backspacesSent = 0
+    /// A rewrite asked for the key that caused it to be pressed again.
+    var repeatsKey = false
 
     init(_ text: String = "") {
         units = Array(text.utf16)
@@ -86,6 +91,17 @@ final class FakeClient: TextClient {
         remember()
     }
 
+    func rewrite(last count: Int, with text: String, repeatsKey: Bool) {
+        rewrites += 1
+        backspacesSent += count
+        for _ in 0..<count { typeNatively(.backspace, nil) }
+        if !text.isEmpty {
+            insert(text, replacing: nil)
+            edits -= 1
+        }
+        self.repeatsKey = repeatsKey
+    }
+
     /// The application's own handling of a key the composer did not use.
     func typeNatively(_ key: Key, _ character: Character?) {
         switch key {
@@ -119,7 +135,13 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
         }
         let key: Key = character == "\u{8}" ? .backspace : character == "\n" ? .control("\r") : character == "\u{1B}" ? .other : .character(character)
         let wasComposing = !client.composition.isEmpty
-        if !composer.handle(key, client: client) {
+        var passes = !composer.handle(key, client: client)
+        if !passes, client.repeatsKey {
+            // The key was sent again behind a rewrite, and arrives like a key that was typed.
+            client.repeatsKey = false
+            passes = !composer.handle(key, client: client)
+        }
+        if passes {
             if client.isTerminal, wasComposing, character == "\n" || character == "\u{1B}" { continue }
             client.typeNatively(key, character == "\n" ? "\n" : nil)
         }
@@ -188,26 +210,6 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
         send("vieetj", to: &composer, client)
         composer.commit(client: client)
         #expect(client.text == "việt" && client.composition.isEmpty)
-    }
-
-    @Test func theWordHeldBackCanBeShownByTheOwner() {
-        let client = FakeClient("xin ")
-        var composer = Composer(mode: .composition)
-        send("chaof", to: &composer, client)
-        #expect(composer.composed == "chào")
-        send("\u{8}", to: &composer, client)
-        #expect(composer.composed == "chà")
-        send(" cl", to: &composer, client)
-        // Ended by a key, and let go of because it is not Vietnamese.
-        #expect(composer.composed.isEmpty && client.text == "xin chà cl")
-        send("as", to: &composer, client)
-        send(" vieetj", to: &composer, client)
-        composer.commit(client: client)
-        #expect(composer.composed.isEmpty && client.text == "xin chà clas việt")
-
-        var direct = Composer(mode: .direct)
-        send(" chaof", to: &direct, client)
-        #expect(direct.composed.isEmpty)
     }
 
     @Test func aMovedCaretStartsANewWord() {
@@ -350,6 +352,95 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
         send("vieetj ", to: &composer, client)
         #expect(composer.mode == .composition && composer.gaveUpDirectMode)
         #expect(client.display == "việt ")
+    }
+
+    /// A Windows program run by Wine, with the input method allowed to send keys.
+    private static func keyed(_ text: String = "", mode: OutputMode = .direct) -> (FakeClient, Composer) {
+        let client = FakeClient(text)
+        client.reportsSelection = false
+        client.canReadText = false
+        var composer = Composer(mode: mode)
+        composer.rewritesWithKeys = true
+        return (client, composer)
+    }
+
+    @Test(arguments: [OutputMode.direct, .composition])
+    func anApplicationThatReportsNoSelectionIsTypedInWithKeys(mode: OutputMode) {
+        for (keys, expected) in Self.sentences {
+            var (client, composer) = Self.keyed(mode: mode)
+            send(keys, to: &composer, client)
+            #expect(client.text == expected, "\(keys)")
+            #expect(client.composition.isEmpty && client.edits == 0, "\(keys)")
+        }
+        var (client, composer) = Self.keyed(mode: mode)
+        send("vieetj ", to: &composer, client)
+        #expect(!composer.gaveUpDirectMode && composer.mode == mode)
+    }
+
+    @Test func typingWithKeysSendsOnlyWhatChanges() {
+        var (client, composer) = Self.keyed("xin ")
+        send("cha", to: &composer, client)
+        // Letters that only add to the word are typed by their own keys.
+        #expect(client.text == "xin cha" && client.rewrites == 0)
+        send("o", to: &composer, client)
+        send("f", to: &composer, client)
+        #expect(client.text == "xin chào" && client.rewrites == 1 && client.backspacesSent == 2)
+        send(" dd", to: &composer, client)
+        #expect(client.text == "xin chào đ" && client.rewrites == 2 && client.backspacesSent == 3)
+    }
+
+    @Test func aWordTypedWithKeysIsPutRightWhenItEnds() {
+        var (client, composer) = Self.keyed()
+        composer.macros = MacroTable([Macro(shortcut: "vn", text: "Việt Nam")], matchesCase: false)
+        // Not Vietnamese: back to the keys as typed, and the space comes after them.
+        send("tex", to: &composer, client)
+        #expect(client.text == "tẽ")
+        send("t vn.", to: &composer, client)
+        #expect(client.text == "text Việt Nam.")
+        // A key that types nothing is not pressed again: the word stays as it is.
+        send("tex\u{1B}", to: &composer, client)
+        #expect(client.text == "text Việt Nam.tẽ")
+    }
+
+    @Test func aWordTypedWithKeysCanBeLeftPlain() {
+        var (client, composer) = Self.keyed()
+        send("as\u{1}k of\u{1} as ", to: &composer, client)
+        #expect(client.text == "ask of á ")
+    }
+
+    @Test func aWordTypedWithKeysIsNotWrittenAgainWhenTheFieldIsLeft() {
+        var (client, composer) = Self.keyed(mode: .composition)
+        send("vieetj", to: &composer, client)
+        composer.commit(client: client)
+        #expect(client.text == "việt" && client.edits == 0)
+        send("s", to: &composer, client)
+        #expect(client.text == "việts")
+    }
+
+    @Test func aPressOfThePointerEndsAWordTypedWithKeys() {
+        var (client, composer) = Self.keyed()
+        send("to", to: &composer, client)
+        composer.pointerPressed()
+        send("as ", to: &composer, client)
+        #expect(client.text == "toá ")
+        // A word typed another way is the application's to end.
+        let field = FakeClient()
+        var other = Composer(mode: .composition)
+        send("to", to: &other, field)
+        other.pointerPressed()
+        send("s ", to: &other, field)
+        #expect(field.text == "tó ")
+    }
+
+    @Test func aTerminalIsNotTypedInWithKeys() {
+        let client = FakeClient()
+        client.isTerminal = true
+        client.reportsSelection = false
+        client.canReadText = false
+        var composer = Composer(mode: .terminal)
+        composer.rewritesWithKeys = true
+        send("vieetj\n", to: &composer, client)
+        #expect(client.text == "việt\n" && client.rewrites == 0)
     }
 
     @Test func anApplicationThatCannotBeReadBackGetsCompositionAfterAFewWords() {

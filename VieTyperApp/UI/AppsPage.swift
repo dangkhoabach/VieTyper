@@ -7,6 +7,7 @@ import VieTyperCore
 struct AppsPage: View {
     @Bindable private var store = SettingsStore.shared
     @State private var catalog = AppCatalog()
+    private let keyPermission = KeyPermission.shared
 
     private var bundleIDs: [String] {
         store.settings.apps.keys.sorted {
@@ -23,7 +24,49 @@ struct AppsPage: View {
             }
             rulesCard
             modesCard
+            windowsCard
         }
+    }
+
+    /// Typing in place in a Windows program: the switch, and whether macOS allows what it needs.
+    private var windowsCard: some View {
+        SettingsCard(title: "Windows programs") {
+            SwitchRow(title: "Type in place in Windows programs",
+                      detail: "A Windows program run by Wine or CrossOver can only be given a finished word, and many show nothing of it until then. With this on, VieTyper corrects the word in the program as you type, with Backspace keys it sends itself.",
+                      isOn: $store.settings.typesWithKeys)
+            if store.settings.typesWithKeys {
+                RowDivider()
+                SettingRow(title: "Accessibility permission", detail: permissionDetail) {
+                    if keyPermission.isAllowed != true {
+                        Button("Open Accessibility Settings…") {
+                            keyPermission.request()
+                            openAccessibilitySettings()
+                        }
+                        .quietButton()
+                    }
+                }
+            }
+        }
+        .task(id: store.settings.typesWithKeys) {
+            if store.settings.typesWithKeys { keyPermission.startObserving() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            // Back from System Settings: the answer may have changed.
+            if store.settings.typesWithKeys { keyPermission.ask() }
+        }
+    }
+
+    private var permissionDetail: LocalizedStringKey {
+        switch keyPermission.isAllowed {
+        case true?: "Allowed. VieTyper can send keys."
+        case false?: "Not allowed yet. macOS lets a program send keys only with this permission: turn VieTyper on under Privacy & Security › Accessibility."
+        case nil: "VieTyper answers when it is the input source in use."
+        }
+    }
+
+    private func openAccessibilitySettings() {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") else { return }
+        NSWorkspace.shared.open(url)
     }
 
     private var rulesCard: some View {

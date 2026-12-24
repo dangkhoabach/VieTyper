@@ -43,6 +43,8 @@ final class InputController: IMKInputController {
     }
 
     override func commitComposition(_ sender: Any!) {
+        // Wine asks for this after each key it takes itself; a word typed with keys goes on.
+        guard !composer.keyed else { return }
         commit(sender)
     }
 
@@ -59,16 +61,28 @@ final class InputController: IMKInputController {
             case .toggleLanguage:
                 toggle(client)
             case .leaveWordPlain:
-                if isVietnamese {
-                    composer.leaveWordPlain(client: IMKClient(client: client))
-                    MainActor.assumeIsolated { LanguageIndicator.shared.hide() }
-                }
+                if isVietnamese { composer.leaveWordPlain(client: IMKClient(client: client)) }
             case nil:
                 break
             }
             return false
         }
         guard event.type == .keyDown else { return false }
+        switch KeyWriter.shared.receive(event) {
+        case .typed:
+            break
+        case .passes:
+            return false
+        case .writes(let text):
+            client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            return true
+        case .sendAgain:
+            // A shortcut is let through as it is: Wine reports its modifier keys by other names,
+            // and sent again it could be another shortcut.
+            guard modifiers.isDisjoint(with: [.command, .option]) else { return false }
+            KeyWriter.shared.send(again: event)
+            return true
+        }
         watcher.keyPressed()
         // InputMethodKit calls in on the main thread.
         MainActor.assumeIsolated { LanguageIndicator.shared.hide() }
@@ -83,25 +97,19 @@ final class InputController: IMKInputController {
         let started = DispatchTime.now().uptimeNanoseconds
         defer { KeyTimer.shared.record(since: started) }
         #endif
-        let handled = composer.handle(Key(event), client: IMKClient(client: client), at: event.timestamp)
+        let handled = composer.handle(Key(event), client: IMKClient(client: client, key: event), at: event.timestamp)
         if composer.gaveUpDirectMode, !reportedFailure {
             reportedFailure = true
             session.rememberDirectModeFailed(in: host)
             // Never the text: only which application cannot be edited in place.
             InputController.log.notice("direct mode not usable in \(self.host, privacy: .public)")
         }
-        showWord(client)
         return handled
     }
 
-    /// Shows the word being typed in VieTyper's own label for an application that does not say
-    /// where its caret is. That is a Windows program run by Wine: the word can only be handed
-    /// over when it ends, and a program built on Chromium, Steam for one, shows nothing of it
-    /// until then.
-    private func showWord(_ client: IMKTextInput) {
-        let word = composer.composed
-        guard !word.isEmpty, client.selectedRange().location == NSNotFound else { return }
-        MainActor.assumeIsolated { LanguageIndicator.shared.show(word: word) }
+    /// The pointer was pressed while this field had the keyboard.
+    func pointerPressed() {
+        composer.pointerPressed()
     }
 
     // MARK: Menu
@@ -136,13 +144,13 @@ final class InputController: IMKInputController {
     // MARK: Vietnamese or English
 
     func setVietnamese(_ vietnamese: Bool) {
-        commit(client())
+        if let client = client() { composer.commit(client: IMKClient(client: client)) }
         isVietnamese = vietnamese
         Session.shared.setVietnamese(vietnamese, in: host)
     }
 
     private func toggle(_ client: IMKTextInput) {
-        commit(client)
+        composer.commit(client: IMKClient(client: client))
         isVietnamese.toggle()
         Session.shared.setVietnamese(isVietnamese, in: host)
         showLanguage(client)
@@ -184,7 +192,16 @@ final class InputController: IMKInputController {
         composer.fallbackMode = Hosts.fallbackMode(for: kind)
         composer.trustsSurroundingText = Hosts.reportsLiveText(kind)
         composer.allowsFallback = !settings.hasFixedOutput(for: host) && Hosts.fallsBackByItself(kind)
-        composer.setMode(session.outputMode(for: host))
+        let mode = session.outputMode(for: host)
+        composer.setMode(mode)
+        // The way the user chose for an application is kept, whatever it reports.
+        let keys = KeyWriter.shared
+        if settings.typesWithKeys, mode == .direct || !settings.hasFixedOutput(for: host) {
+            composer.rewritesWithKeys = keys.isAllowed
+            if keys.isAllowed { keys.watchPointer() }
+        } else {
+            composer.rewritesWithKeys = false
+        }
         if !composer.gaveUpDirectMode { reportedFailure = false }
         isVietnamese = session.isVietnamese(in: host)
         let toggle = settings.toggleShortcutEnabled ? settings.toggleShortcut : nil
@@ -192,10 +209,8 @@ final class InputController: IMKInputController {
         watcher.plainWordKeys = settings.plainWordKey.modifiers
     }
 
-    /// Ends the word being typed, and takes away the label that may be showing it.
     private func commit(_ sender: Any!) {
         guard let client = sender as? IMKTextInput else { return }
         composer.commit(client: IMKClient(client: client))
-        MainActor.assumeIsolated { LanguageIndicator.shared.hide() }
     }
 }
