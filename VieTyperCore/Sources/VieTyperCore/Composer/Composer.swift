@@ -53,8 +53,9 @@ public struct Composer {
     /// Composition mode: where the caret has to be for the word that is passing through to still
     /// be the one being typed.
     private var passingCaret = 0
-    /// Composition mode: the text last shown as the composition.
-    private var composed = ""
+    /// Composition mode: the text last shown as the composition, empty when none is open. Some
+    /// applications do not draw it, so the owner may have to show it itself.
+    public private(set) var composed = ""
     /// The user asked for the rest of this word as plain keys (`leaveWordPlain`).
     private var plain = false
     /// Where the caret has to be for that word to still be the one being typed; nil when the

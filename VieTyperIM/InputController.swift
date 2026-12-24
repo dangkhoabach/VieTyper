@@ -59,7 +59,10 @@ final class InputController: IMKInputController {
             case .toggleLanguage:
                 toggle(client)
             case .leaveWordPlain:
-                if isVietnamese { composer.leaveWordPlain(client: IMKClient(client: client)) }
+                if isVietnamese {
+                    composer.leaveWordPlain(client: IMKClient(client: client))
+                    MainActor.assumeIsolated { LanguageIndicator.shared.hide() }
+                }
             case nil:
                 break
             }
@@ -87,7 +90,18 @@ final class InputController: IMKInputController {
             // Never the text: only which application cannot be edited in place.
             InputController.log.notice("direct mode not usable in \(self.host, privacy: .public)")
         }
+        showWord(client)
         return handled
+    }
+
+    /// Shows the word being typed in VieTyper's own label for an application that does not say
+    /// where its caret is. That is a Windows program run by Wine: the word can only be handed
+    /// over when it ends, and a program built on Chromium, Steam for one, shows nothing of it
+    /// until then.
+    private func showWord(_ client: IMKTextInput) {
+        let word = composer.composed
+        guard !word.isEmpty, client.selectedRange().location == NSNotFound else { return }
+        MainActor.assumeIsolated { LanguageIndicator.shared.show(word: word) }
     }
 
     // MARK: Menu
@@ -122,13 +136,13 @@ final class InputController: IMKInputController {
     // MARK: Vietnamese or English
 
     func setVietnamese(_ vietnamese: Bool) {
-        if let client = client() { composer.commit(client: IMKClient(client: client)) }
+        commit(client())
         isVietnamese = vietnamese
         Session.shared.setVietnamese(vietnamese, in: host)
     }
 
     private func toggle(_ client: IMKTextInput) {
-        composer.commit(client: IMKClient(client: client))
+        commit(client)
         isVietnamese.toggle()
         Session.shared.setVietnamese(isVietnamese, in: host)
         showLanguage(client)
@@ -178,8 +192,10 @@ final class InputController: IMKInputController {
         watcher.plainWordKeys = settings.plainWordKey.modifiers
     }
 
+    /// Ends the word being typed, and takes away the label that may be showing it.
     private func commit(_ sender: Any!) {
         guard let client = sender as? IMKTextInput else { return }
         composer.commit(client: IMKClient(client: client))
+        MainActor.assumeIsolated { LanguageIndicator.shared.hide() }
     }
 }

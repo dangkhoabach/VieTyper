@@ -190,6 +190,26 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
         #expect(client.text == "việt" && client.composition.isEmpty)
     }
 
+    @Test func theWordHeldBackCanBeShownByTheOwner() {
+        let client = FakeClient("xin ")
+        var composer = Composer(mode: .composition)
+        send("chaof", to: &composer, client)
+        #expect(composer.composed == "chào")
+        send("\u{8}", to: &composer, client)
+        #expect(composer.composed == "chà")
+        send(" cl", to: &composer, client)
+        // Ended by a key, and let go of because it is not Vietnamese.
+        #expect(composer.composed.isEmpty && client.text == "xin chà cl")
+        send("as", to: &composer, client)
+        send(" vieetj", to: &composer, client)
+        composer.commit(client: client)
+        #expect(composer.composed.isEmpty && client.text == "xin chà clas việt")
+
+        var direct = Composer(mode: .direct)
+        send(" chaof", to: &direct, client)
+        #expect(direct.composed.isEmpty)
+    }
+
     @Test func aMovedCaretStartsANewWord() {
         let client = FakeClient("xyz ")
         var composer = Composer(mode: .direct)

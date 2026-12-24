@@ -76,6 +76,13 @@ VieTyper has three ways, and picks one for each application:
 
 You can choose the way for any application yourself.
 
+A Windows program run by Wine can only be given a word once it is finished, and many such
+programs show nothing of the word until then: the ones built on Chromium, Steam among them. For
+a program run by Wine VieTyper shows the word being typed in a small label of its own near the
+bottom of the screen, and the word enters the field when it ends. Steam then changes the letters
+that the Western European code page lacks (ă arrives as a, ế as a question mark); that happens
+on the Windows side, after VieTyper has handed the word over.
+
 ### What has been tried
 
 The engine is tested headless with every Vietnamese syllable it knows, in each method and key

@@ -2,7 +2,8 @@ import Cocoa
 import VieTyperCore
 
 /// The small label that says Vietnamese or English for a moment, under the line being typed.
-/// It never takes the keyboard or the mouse, and it goes away with the next key.
+/// It never takes the keyboard or the mouse, and it goes away with the next key. The same label
+/// shows the word being typed for an application that does not draw that word itself.
 @MainActor
 final class LanguageIndicator {
     static let shared = LanguageIndicator()
@@ -18,21 +19,36 @@ final class LanguageIndicator {
 
     /// `caret` is the line being typed, in screen coordinates, when the application tells.
     func show(vietnamese: Bool, caret: CGRect?) {
-        label.isVietnamese = vietnamese
-        let size = label.fittingSize
-        guard let origin = IndicatorPlacement.origin(
-            size: size, caret: caret, screens: NSScreen.screens.map(\.visibleFrame), pointer: NSEvent.mouseLocation)
-        else { return }
-        panel.setFrame(CGRect(origin: origin, size: size), display: true)
-        panel.invalidateShadow()
-        panel.alphaValue = 1
-        panel.orderFrontRegardless()
-        isShown = true
-
-        leaving?.cancel()
+        guard present(.language(vietnamese: vietnamese), caret: caret) else { return }
         let leaving = DispatchWorkItem { [weak self] in self?.hide() }
         self.leaving = leaving
         DispatchQueue.main.asyncAfter(deadline: .now() + LanguageIndicator.stay, execute: leaving)
+    }
+
+    /// Shows the word being typed until `hide()`. It is for an application that does not say
+    /// where its text is, so the label rests where it does without a caret.
+    func show(word: String) {
+        present(.word(word), caret: nil)
+    }
+
+    @discardableResult
+    private func present(_ content: LabelView.Content, caret: CGRect?) -> Bool {
+        label.content = content
+        let size = label.fittingSize
+        guard let origin = IndicatorPlacement.origin(
+            size: size, caret: caret, screens: NSScreen.screens.map(\.visibleFrame), pointer: NSEvent.mouseLocation)
+        else { return false }
+        leaving?.cancel()
+        panel.setFrame(CGRect(origin: origin, size: size), display: true)
+        panel.invalidateShadow()
+        // Also ends a fade that `hide()` began a moment ago.
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0
+            panel.animator().alphaValue = 1
+        }
+        panel.orderFrontRegardless()
+        isShown = true
+        return true
     }
 
     func hide() {
@@ -69,14 +85,27 @@ final class LanguageIndicator {
 
 /// The label itself: the menu's picture and the name of the language. Filled with VieTyper's red
 /// for Vietnamese and plain for English, the same pair as the full and the faded picture in the
-/// menu bar.
+/// menu bar. A word being typed is plain too, and underlined as an application would show it.
 private final class LabelView: NSView {
-    var isVietnamese = true {
+    enum Content: Equatable {
+        case language(vietnamese: Bool)
+        case word(String)
+    }
+
+    var content = Content.language(vietnamese: true) {
         didSet {
-            picture.image = Bundle.main.image(forResource: isVietnamese ? "MenuIcon" : "MenuIconOff")
+            picture.image = Bundle.main.image(forResource: content == .language(vietnamese: false) ? "MenuIconOff" : "MenuIcon")
             picture.image?.isTemplate = true
-            // Each language is named in itself: it reads the same whatever language macOS is in.
-            name.stringValue = isVietnamese ? "Tiếng Việt" : "English"
+            switch content {
+            case .language(let vietnamese):
+                // Each language is named in itself: it reads the same whatever language macOS is in.
+                name.stringValue = vietnamese ? "Tiếng Việt" : "English"
+            case .word(let word):
+                name.attributedStringValue = NSAttributedString(string: word, attributes: [
+                    .font: NSFont.systemFont(ofSize: 15, weight: .medium),
+                    .underlineStyle: NSUnderlineStyle.single.rawValue,
+                ])
+            }
             needsDisplay = true
         }
     }
@@ -114,12 +143,13 @@ private final class LabelView: NSView {
         guard let layer else { return }
         layer.cornerRadius = bounds.height / 2
         layer.cornerCurve = .continuous
-        layer.backgroundColor = (isVietnamese ? LabelView.red : LabelView.surface).cgColor
-        layer.borderWidth = isVietnamese ? 0 : 1
+        let filled = content == .language(vietnamese: true)
+        layer.backgroundColor = (filled ? LabelView.red : LabelView.surface).cgColor
+        layer.borderWidth = filled ? 0 : 1
         layer.borderColor = LabelView.line.cgColor
-        let content = isVietnamese ? NSColor.white : LabelView.text
-        picture.contentTintColor = content
-        name.textColor = content
+        let ink = filled ? NSColor.white : LabelView.text
+        picture.contentTintColor = ink
+        name.textColor = ink
     }
 
     private static func dynamic(light: UInt32, dark: UInt32) -> NSColor {
