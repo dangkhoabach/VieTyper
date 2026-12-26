@@ -1,7 +1,7 @@
 VieTyper includes the following third-party software, each under its own license.
 
 ================================================================
-Sparkle 2.10.0
+Sparkle 2.11.1
 https://sparkle-project.org
 MIT License, with the licenses of the code Sparkle includes
 ================================================================

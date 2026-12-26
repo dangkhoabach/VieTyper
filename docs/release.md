@@ -54,7 +54,7 @@ this Mac when the date comes.
    `SUPublicEDKey` in `VieTyperApp/Info.plist` is its public half. Only if it ever has to be
    regenerated (the first `release.sh` run downloads the tools):
    ```bash
-   .sparkle-tools/2.10.0/bin/generate_keys --account vietyper
+   .sparkle-tools/2.11.1/bin/generate_keys --account vietyper
    ```
    `--account` is required: without it the tools fall back to the default account and sign
    with another app's key. A new key pair means every installed copy rejects the next update.
@@ -112,7 +112,7 @@ are restored. Commit the version change afterwards (`+ Release +`), and tag that
   folder. A new entitlement there must also be added to the list in `release.sh`, and to
   `SECURITY.md` when it changes what the input method can reach. It must never get a network
   entitlement.
-- **Sparkle is pinned to an exact version** (`2.10.0`), and `Package.resolved` is committed.
+- **Sparkle is pinned to an exact version** (`2.11.1`), and `Package.resolved` is committed.
   Bumping it is a deliberate edit that comes with reading Sparkle's release notes, and with
   updating `SPARKLE_VERSION` and `SPARKLE_SHA256` in `release.sh`. Only the app links Sparkle;
   the input method links nothing but `VieTyperCore`.
