@@ -8,7 +8,7 @@ program run by Wine, which asks for the Accessibility permission.
 
 ## Status
 
-Version 1.1.2 is the newest release. It has been tried on one Mac and one version of macOS
+Version 1.2.0 is the newest release. It has been tried on one Mac and one version of macOS
 only (see [What has been tried](#what-has-been-tried)); reports from other setups are welcome
 as issues.
 
@@ -148,7 +148,9 @@ and Terminal. Other applications, Intel Macs, and macOS 14 to 26, have not been 
 The converter is tested headless with every Vietnamese letter in each encoding, against the
 system's `iconv` where it knows the encoding, with some 20,000 pieces of made-up Vietnamese text
 of one to twenty words, and with 210 lines of English, French, German, Spanish and Portuguese
-that must come out untouched. It has not been tried on other people's real documents yet.
+that must come out untouched. The shortcut and the entry of the Services menu have been tried by
+the same script in TextEdit, Safari, Microsoft Edge and Visual Studio Code. The converter has not
+been tried on other people's real documents yet, nor in Word, Pages or Notes.
 
 ## Requirements
 
