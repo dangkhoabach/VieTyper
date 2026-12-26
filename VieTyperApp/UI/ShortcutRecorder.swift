@@ -15,6 +15,7 @@ struct ShortcutRecorderRow: View {
     @State private var isRecording = false
     @State private var held = Shortcut()
     @State private var wasRefused = false
+    @State private var wasReserved = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -49,6 +50,7 @@ struct ShortcutRecorderRow: View {
                 }
                 Button("Record…") {
                     wasRefused = false
+                    wasReserved = false
                     isRecording = true
                 }
                 .quietButton()
@@ -66,6 +68,10 @@ struct ShortcutRecorderRow: View {
                         stop()
                     case .refused:
                         wasRefused = true
+                        wasReserved = false
+                    case .reserved:
+                        wasRefused = true
+                        wasReserved = true
                     case .cancelled:
                         stop()
                     case nil:
@@ -85,7 +91,8 @@ struct ShortcutRecorderRow: View {
     }
 
     private var refusal: LocalizedStringKey {
-        requiresKey
+        if wasReserved { return "⌘A, ⌘C, ⌘V, ⌘X and ⌘Z belong to every app. Choose other keys." }
+        return requiresKey
             ? "Use a key together with ⌃, ⌥ or ⌘ that is not the shortcut for Vietnamese and English."
             : taken == nil
                 ? "Use two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘."
@@ -96,6 +103,7 @@ struct ShortcutRecorderRow: View {
         isRecording = false
         held = Shortcut()
         wasRefused = false
+        wasReserved = false
     }
 }
 

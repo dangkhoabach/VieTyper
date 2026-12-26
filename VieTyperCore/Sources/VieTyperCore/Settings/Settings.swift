@@ -45,10 +45,19 @@ public struct Shortcut: Codable, Equatable, Sendable {
     public static let controlShift = Shortcut(control: true, shift: true)
 
     public var hasModifier: Bool { command || control || option || shift }
-    /// A lone key or a lone modifier would fire while typing, so neither is a shortcut.
+    /// A lone key or a lone modifier would fire while typing, so neither is a shortcut. Nor are
+    /// the keys every application edits text with: the input method sees a key first, and would
+    /// take them away from all of them.
     public var isUsable: Bool {
         let modifiers = [command, control, option, shift].filter { $0 }.count
-        return keyCode == nil ? modifiers >= 2 : (command || control || option)
+        return keyCode == nil ? modifiers >= 2 : (command || control || option) && !isEditingKey
+    }
+
+    /// ⌘A, ⌘C, ⌘V, ⌘X, ⌘Z and ⇧⌘Z: select all, copy, paste, cut, undo and redo. The key codes
+    /// are those of the layout VieTyper types with.
+    public var isEditingKey: Bool {
+        guard let keyCode, command, !control, !option else { return false }
+        return shift ? keyCode == 6 : [0, 8, 9, 7, 6].contains(keyCode)
     }
 }
 

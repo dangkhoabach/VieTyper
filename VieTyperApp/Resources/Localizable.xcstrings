@@ -2827,6 +2827,16 @@
           }
         }
       }
+    },
+    "⌘A, ⌘C, ⌘V, ⌘X and ⌘Z belong to every app. Choose other keys." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘A, ⌘C, ⌘V, ⌘X và ⌘Z là phím của mọi ứng dụng. Hãy chọn phím khác."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

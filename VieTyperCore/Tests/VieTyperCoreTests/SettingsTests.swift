@@ -87,5 +87,15 @@ import Testing
         #expect(!Shortcut(shift: true).isUsable)
         #expect(!Shortcut(keyCode: 6).isUsable)
         #expect(!Shortcut(keyCode: 6, shift: true).isUsable)
+        // Select all, copy, paste, cut, undo and redo stay with the applications.
+        for key: UInt16 in [0, 8, 9, 7, 6] {
+            #expect(Shortcut(keyCode: key, command: true).isEditingKey)
+            #expect(!Shortcut(keyCode: key, command: true).isUsable)
+            #expect(Shortcut(keyCode: key, command: true, option: true).isUsable)
+            #expect(Shortcut(keyCode: key, control: true).isUsable)
+        }
+        #expect(!Shortcut(keyCode: 6, command: true, shift: true).isUsable)
+        #expect(Shortcut(keyCode: 9, command: true, shift: true).isUsable)
+        #expect(Shortcut(keyCode: 40, command: true).isUsable)
     }
 }

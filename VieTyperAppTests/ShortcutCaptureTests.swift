@@ -24,8 +24,8 @@ struct ShortcutCaptureTests {
     @Test func aKeyNeedsCommandControlOrOption() {
         var capture = ShortcutCapture()
         #expect(capture.keyPressed(49, modifiers: Shortcut(control: true)) == .recorded(Shortcut(keyCode: 49, control: true)))
-        #expect(capture.keyPressed(6, modifiers: Shortcut(command: true, shift: true))
-            == .recorded(Shortcut(keyCode: 6, command: true, shift: true)))
+        #expect(capture.keyPressed(40, modifiers: Shortcut(command: true, shift: true))
+            == .recorded(Shortcut(keyCode: 40, command: true, shift: true)))
         #expect(capture.keyPressed(6, modifiers: Shortcut()) == .refused)
         #expect(capture.keyPressed(6, modifiers: Shortcut(shift: true)) == .refused)
     }
@@ -55,6 +55,24 @@ struct ShortcutCaptureTests {
         capture.taken = .controlShift
         _ = capture.modifiersChanged(to: Shortcut(control: true, shift: true))
         #expect(capture.modifiersChanged(to: Shortcut()) == .refused)
+    }
+
+    @Test func theKeysEveryAppEditsTextWithAreNotTaken() {
+        var capture = ShortcutCapture()
+        // ⌘A, ⌘C, ⌘V, ⌘X, ⌘Z and ⇧⌘Z: recording goes on, and says why.
+        for key: UInt16 in [0, 8, 9, 7, 6] {
+            #expect(capture.keyPressed(key, modifiers: Shortcut(command: true)) == .reserved)
+        }
+        #expect(capture.keyPressed(6, modifiers: Shortcut(command: true, shift: true)) == .reserved)
+        capture.requiresKey = true
+        #expect(capture.keyPressed(9, modifiers: Shortcut(command: true)) == .reserved)
+        // With another modifier key they are shortcuts like any other.
+        #expect(capture.keyPressed(9, modifiers: Shortcut(command: true, option: true))
+            == .recorded(Shortcut(keyCode: 9, command: true, option: true)))
+        #expect(capture.keyPressed(9, modifiers: Shortcut(command: true, shift: true))
+            == .recorded(Shortcut(keyCode: 9, command: true, shift: true)))
+        #expect(capture.keyPressed(8, modifiers: Shortcut(control: true))
+            == .recorded(Shortcut(keyCode: 8, control: true)))
     }
 
     @Test func escapeAloneCancels() {

@@ -68,6 +68,8 @@ struct ShortcutCapture {
         case recorded(Shortcut)
         /// Not a shortcut the input method could tell from typing. Recording goes on.
         case refused
+        /// Keys every application edits text with, such as ⌘V. Recording goes on.
+        case reserved
         case cancelled
     }
 
@@ -99,6 +101,7 @@ struct ShortcutCapture {
         if keyCode == 53, !modifiers.hasModifier { return .cancelled }
         var shortcut = modifiers.modifiersOnly
         shortcut.keyCode = keyCode
+        if shortcut.isEditingKey { return .reserved }
         return shortcut.isUsable && shortcut != taken ? .recorded(shortcut) : .refused
     }
 }
