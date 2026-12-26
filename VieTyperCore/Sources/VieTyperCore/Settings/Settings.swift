@@ -86,6 +86,13 @@ public struct Settings: Codable, Equatable, Sendable {
     public var macrosEnabled = true
     public var macrosMatchCase = false
     public var macros: [Macro] = []
+    /// A shortcut converts the selected text from an old encoding to Unicode where it stands.
+    /// Off and without keys until the user sets it: a shortcut nobody chose would take a key
+    /// away from some application.
+    public var convertShortcutEnabled = false
+    public var convertShortcut = Shortcut()
+    /// The font encoding a selection too short to tell is read in. Nil leaves it as it is.
+    public var convertShortSelectionSource: VietCharset?
     /// Rules by bundle identifier. An application without a rule gets the defaults.
     public var apps: [String: AppRule] = [:]
     /// Overrides the output mode for every application. For measuring; not shown in the app.
@@ -117,6 +124,10 @@ public struct Settings: Codable, Equatable, Sendable {
         macrosEnabled = value(.macrosEnabled, defaults.macrosEnabled)
         macrosMatchCase = value(.macrosMatchCase, defaults.macrosMatchCase)
         macros = value(.macros, defaults.macros)
+        convertShortcutEnabled = value(.convertShortcutEnabled, defaults.convertShortcutEnabled)
+        convertShortcut = value(.convertShortcut, defaults.convertShortcut)
+        convertShortSelectionSource = (try? values.decodeIfPresent(VietCharset.self, forKey: .convertShortSelectionSource))
+            .flatMap { $0 }.flatMap { $0.isFontEncoding ? $0 : nil }
         apps = value(.apps, defaults.apps)
         forcedOutput = try? values.decodeIfPresent(OutputMode.self, forKey: .forcedOutput)
     }

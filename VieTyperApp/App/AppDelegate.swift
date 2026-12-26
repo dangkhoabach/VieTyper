@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         StatusBarController.shared.start()
         ThemePreference.apply()
+        NSApp.servicesProvider = ConvertServiceProvider.shared
 
         let inputMethod = InputMethodStatus.shared
         let language = LanguageStatus.shared
@@ -38,12 +39,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             language.startObserving()
         }
         if LaunchOptions.updatesAtLaunch { inputMethod.updateIfOlder() }
+        // A newly installed app is in the Services menu at once, not after the next login.
+        if !LaunchOptions.isIsolated { NSUpdateDynamicServices() }
 
         AppUpdater.start()
-        // Opened at login, VieTyper stays in the menu bar: the window SwiftUI makes a turn later
-        // opens hidden. Otherwise `LSUIElement` keeps the app out of the Dock until that window
+        // Opened at login or for the Services menu, VieTyper stays in the menu bar: the window
+        // SwiftUI makes a turn later opens hidden. Otherwise `LSUIElement` keeps the app out of the Dock until that window
         // brings the icon back.
-        if LoginItemManager.wasOpenedAtLogin() {
+        if LoginItemManager.wasOpenedAtLogin() || LoginItemManager.wasOpenedForAService() {
             NSApp.hide(nil)
         } else {
             DispatchQueue.main.async { WindowPresenter.showMainWindow() }

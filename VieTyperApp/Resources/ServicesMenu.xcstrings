@@ -1,0 +1,17 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Convert to Unicode with VieTyper" : {
+      "comment" : "Services menu: converts the selected text from an old Vietnamese encoding",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang Unicode bằng VieTyper"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -37,6 +37,26 @@ struct ShortcutCaptureTests {
         #expect(capture.modifiersChanged(to: Shortcut()) == nil)
     }
 
+    @Test func aShortcutThatNeedsAKeyRefusesModifiersAlone() {
+        var capture = ShortcutCapture()
+        capture.requiresKey = true
+        #expect(capture.modifiersChanged(to: Shortcut(control: true, shift: true)) == nil)
+        #expect(capture.modifiersChanged(to: Shortcut()) == .refused)
+        #expect(capture.keyPressed(8, modifiers: Shortcut(control: true, option: true))
+            == .recorded(Shortcut(keyCode: 8, control: true, option: true)))
+    }
+
+    @Test func aShortcutInUseForSomethingElseIsRefused() {
+        var capture = ShortcutCapture()
+        capture.taken = Shortcut(keyCode: 49, control: true)
+        #expect(capture.keyPressed(49, modifiers: Shortcut(control: true)) == .refused)
+        #expect(capture.keyPressed(49, modifiers: Shortcut(control: true, option: true))
+            == .recorded(Shortcut(keyCode: 49, control: true, option: true)))
+        capture.taken = .controlShift
+        _ = capture.modifiersChanged(to: Shortcut(control: true, shift: true))
+        #expect(capture.modifiersChanged(to: Shortcut()) == .refused)
+    }
+
     @Test func escapeAloneCancels() {
         var capture = ShortcutCapture()
         #expect(capture.keyPressed(53, modifiers: Shortcut()) == .cancelled)

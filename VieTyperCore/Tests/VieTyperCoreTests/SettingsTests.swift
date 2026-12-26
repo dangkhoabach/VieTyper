@@ -25,6 +25,23 @@ import Testing
         #expect(settings.showsLanguageIndicator)
     }
 
+    @Test func theConvertShortcutIsOffAndUnsetUntilTheUserSetsIt() throws {
+        let old = try JSONDecoder().decode(Settings.self, from: Data(#"{"method":"telex"}"#.utf8))
+        #expect(!old.convertShortcutEnabled)
+        #expect(!old.convertShortcut.isUsable)
+        #expect(old.convertShortSelectionSource == nil)
+
+        var settings = Settings()
+        settings.convertShortcutEnabled = true
+        settings.convertShortcut = Shortcut(keyCode: 8, control: true, option: true)
+        settings.convertShortSelectionSource = .tcvn3
+        let read = try JSONDecoder().decode(Settings.self, from: try JSONEncoder().encode(settings))
+        #expect(read == settings)
+        // Only a font encoding can be the reading of a short selection.
+        let odd = try JSONDecoder().decode(Settings.self, from: Data(#"{"convertShortSelectionSource":"unicode"}"#.utf8))
+        #expect(odd.convertShortSelectionSource == nil)
+    }
+
     @Test func aLanguageLabelThatWasTurnedOffStaysOff() throws {
         var settings = Settings()
         settings.showsLanguageIndicator = false

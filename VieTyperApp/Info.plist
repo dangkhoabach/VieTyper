@@ -26,6 +26,30 @@
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Bạch Thái Đăng Khoa</string>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Convert to Unicode with VieTyper</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>convertToUnicode</string>
+			<key>NSPortName</key>
+			<string>VieTyper</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.rtf</string>
+				<string>public.utf8-plain-text</string>
+			</array>
+			<key>NSReturnTypes</key>
+			<array>
+				<string>public.rtf</string>
+				<string>public.utf8-plain-text</string>
+			</array>
+		</dict>
+	</array>
 	<key>SUFeedURL</key>
 	<string>https://updates.dangkhoabach.vn/vietyper/appcast.xml</string>
 	<key>SUPublicEDKey</key>

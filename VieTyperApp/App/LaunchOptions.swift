@@ -6,13 +6,15 @@ import VieTyperCore
 /// A Debug build takes arguments that open a given page in a made-up state, for looking at the
 /// interface without changing anything on the Mac:
 ///
-///     -debugPage typing|shortcuts|apps|setup|settings
+///     -debugPage typing|shortcuts|apps|convert|setup|settings
 ///     -debugInputMethod notInstalled|outdated|installed|enabled|selected
 ///     -debugLanguage vietnamese|english|unknown
 ///     -debugSettingsFile <path>     settings are read from and written to this file
 ///     -debugSampleData YES          made-up text shortcuts and app rules
 ///     -debugNoInstall YES           an older installed input method is left as it is
 ///     -debugBench <keys>            keys typed into the try-it field at launch
+///     -debugConvert <state>         the Convert page with a made-up text: tcvn3, vni, unicode,
+///                                   unsure, mixed, capitals, signs, formatted, long, private
 ///     -debugWindowSize <w>x<h>
 ///     -debugSheet shortcut|about    the sheet or window opened at launch
 ///     -debugPanel YES               the menu bar panel as a plain window
@@ -65,6 +67,7 @@ enum LaunchOptions {
     static var isIsolated: Bool {
         isTestHost || staysBehind || opensPanel || usesSampleData
             || inputMethodState != nil || languageState != nil || value("debugSettingsFile") != nil
+            || value("debugConvert") != nil
     }
 
     /// Whether an older installed input method is replaced at launch.
@@ -86,6 +89,21 @@ enum LaunchOptions {
         }
         #endif
         return SettingsStore()
+    }
+
+    /// The system's clipboard, or one of its own for a launch that must not touch the user's.
+    static func makeClipboard() -> ClipboardAccess {
+        #if DEBUG
+        if isIsolated { return SystemClipboard(pasteboard: .withUniqueName()) }
+        #endif
+        return SystemClipboard()
+    }
+
+    /// Fills the Convert page with the made-up text the launch asked for.
+    static func prepare(_ session: ConvertSession) {
+        #if DEBUG
+        if session.isEmpty, let state = value("debugConvert") { SampleData.fill(session, with: state) }
+        #endif
     }
 
     static func makeInputMethodStatus() -> InputMethodStatus {
@@ -169,6 +187,33 @@ enum SampleData {
             "com.apple.Notes": AppRule(output: .composition, language: .remember),
         ]
         return settings
+    }
+
+    /// The states of the Convert page, each from a made-up text.
+    @MainActor
+    static func fill(_ session: ConvertSession, with state: String) {
+        let letter = ConvertSession.text(of: .letterInTCVN3)
+        switch state {
+        case "tcvn3": session.load(.letterInTCVN3)
+        case "vni": session.load(.orderInVNI)
+        case "unicode": session.load(.plainUnicode)
+        case "unsure": session.load(text: "c¸c b¹n")
+        case "mixed":
+            session.load(text: letter + "\nPrice list 2027, draft 3: 30 × 40 cm, ±5 %\nSee the attached file for details.")
+        case "capitals":
+            session.load(text: "Kính gửi Quý Ông Bà ở Đà Nẵng, Ý kiến của Ủy ban đã có.")
+            session.request.target = .tcvn3
+        case "signs":
+            session.load(text: "Bảng giá mới: tấm 30 × 40 cm, sai số ±5 %, dày 12 µm.")
+            session.request.target = .tcvn3
+        case "formatted":
+            let rtf = #"{\rtf1\ansi\ansicpg1252\deff0{\fonttbl{\f0\fswiss .VnArial;}{\f1\froman .VnTimeH;}}"#
+                + #"\f1\b\fs32 Th«ng b¸o\b0\par\f0\fs24 KÝnh göi: Quý kh¸ch hµng\par B¶ng gi¸ míi ¸p dông tõ th¸ng sau.\par}"#
+            session.load(text: "", rtf: Data(rtf.unicodeScalars.map { UInt8(truncatingIfNeeded: $0.value) }))
+        case "long": session.load(text: String(repeating: letter + "\n", count: 1_200))
+        case "private": session.message = .clipboardPrivate
+        default: break
+        }
     }
 
     /// A bundle with nothing but a version, standing for an installed input method.

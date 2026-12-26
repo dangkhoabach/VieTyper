@@ -35,6 +35,7 @@ final class Lab: NSObject, NSApplicationDelegate {
         window.title = "VieTyper host lab"
         let scroll = NSTextView.scrollableTextView()
         let logging = LoggingTextView(frame: NSRect(x: 0, y: 0, width: 680, height: 140))
+        logging.allowsUndo = true
         logging.autoresizingMask = [.width]
         logging.isVerticallyResizable = true
         scroll.documentView = logging
@@ -145,4 +146,14 @@ let app = NSApplication.shared
 let lab = Lab()
 app.delegate = lab
 app.setActivationPolicy(.regular)
+// Command-A and Command-Z reach a field only as the key equivalents of a menu.
+let menuBar = NSMenu()
+let editItem = NSMenuItem()
+let editMenu = NSMenu(title: "Edit")
+editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+editItem.submenu = editMenu
+menuBar.addItem(NSMenuItem())
+menuBar.addItem(editItem)
+app.mainMenu = menuBar
 app.run()

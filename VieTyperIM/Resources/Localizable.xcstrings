@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Convert Selection to Unicode" : {
+      "comment" : "Input menu: converts the selected text from an old encoding",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển chữ đang chọn sang Unicode"
+          }
+        }
+      }
+    },
     "Open VieTyper…" : {
       "comment" : "Input menu: opens the app",
       "localizations" : {

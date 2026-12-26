@@ -44,6 +44,14 @@ final class LoginItemManager {
         try service.unregister()
     }
 
+    /// Whether macOS opened the app to run its entry of the Services menu. The app then does its
+    /// work without a window: the user is in another application.
+    static func wasOpenedForAService() -> Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        return event?.eventID == kAEOpenApplication
+            && event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsServiceItem
+    }
+
     /// Whether macOS opened the app as a login item, read once at launch.
     /// The open event says so when macOS sets it, which it doesn't always do
     /// for an `SMAppService` item; a launch within two minutes of the

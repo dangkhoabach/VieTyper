@@ -20,6 +20,9 @@ permission for the terminal they are run from, because they post key events and 
 | `cases/in-place.json` | Cases that only make sense when text is edited in place: a tone added to a word that is already there. |
 | `cases/chat.json` | The box of a chat: Return sends, and the page empties the field itself. Run in the browser. |
 | `cases/shortcut.json` | The shortcut that switches between Vietnamese and English, as it is out of the box. |
+| `cases/convert.json` | The shortcut that converts the selected text: a sentence in TCVN3 and in VNI, the letter "ư" (a soft hyphen in TCVN3), undo, a part of the text, three paragraphs, a long text. |
+| `cases/convert-quiet.json` | Selections the shortcut must leave alone: two words, text that is Unicode already, a line with signs, no selection. |
+| `cases/convert/` | The same sentence as plain text and as RTF with an old font, for the editor and for the Services menu. |
 
 A case is `{"keys": "vieejt ", "expect": "việt "}`, with an optional `"pre"` (text in the field before
 typing), `"multiline": true` (skipped in one-line fields) and `"inPlace": true` (skipped where the
@@ -33,7 +36,12 @@ application writes to a file, since those are not edited in place). Keys are wri
 ./run-matrix.sh                        # every host, 14 ms between keys
 ./run-matrix.sh --delay 60 edge vscode # two hosts at the speed of a fast typist
 ./run-matrix.sh --force composition    # one way of putting text in, for every application
+./run-matrix.sh --convert              # converting old text: the shortcut in every host, and the Services menu
 ```
+
+`--convert` sets the shortcut to Control-Option-C in the settings file for the length of the run and puts
+the file back. The alert sound plays once for every case that must change nothing. The Services menu is
+called on a pasteboard of its own, so the clipboard is not touched.
 
 Build and install VieTyper first (`scripts/install-local.sh`) and enable it. The run selects VieTyper,
 and selects the input source that was active before when it ends.

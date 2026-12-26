@@ -57,6 +57,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
     func openPanel() {
         guard !isPanelOpen, Date().timeIntervalSince(lastClosedAt) > 0.3,
               let button = statusItem?.button, let buttonWindow = button.window else { return }
+        ClipboardConverter.shared.forget()
         let panel = self.panel ?? makePanel()
         let anchor = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
         let visible = (buttonWindow.screen ?? NSScreen.main)?.visibleFrame ?? anchor

@@ -91,6 +91,14 @@ final class InputController: IMKInputController {
             toggle(client)
             return true
         }
+        // Works in English too: converting old text has nothing to do with what is being typed.
+        let convert = session.settings.convertShortcut
+        if session.settings.convertShortcutEnabled, convert.isUsable, let code = convert.keyCode,
+           event.keyCode == code, modifiers == convert.flags {
+            // Held down, the key converts once: a second reading of text that is Unicode by then helps nobody.
+            if !event.isARepeat { convertSelection(client) }
+            return true
+        }
         guard isVietnamese else { return false }
 
         #if DEBUG
@@ -122,6 +130,11 @@ final class InputController: IMKInputController {
         language.target = self
         language.state = isVietnamese ? .on : .off
         menu.addItem(language)
+        let convert = NSMenuItem(
+            title: String(localized: "Convert Selection to Unicode", comment: "Input menu: converts the selected text from an old encoding"),
+            action: #selector(convertFromMenu(_:)), keyEquivalent: "")
+        convert.target = self
+        menu.addItem(convert)
         menu.addItem(.separator())
         let open = NSMenuItem(
             title: String(localized: "Open VieTyper…", comment: "Input menu: opens the app"),
@@ -134,6 +147,22 @@ final class InputController: IMKInputController {
     @objc private func toggleFromMenu(_ sender: Any?) {
         setVietnamese(!isVietnamese)
         showLanguage(client())
+    }
+
+    @objc private func convertFromMenu(_ sender: Any?) {
+        if let client = client() { convertSelection(client) }
+    }
+
+    /// Replaces the selected text, when it is in an old encoding, with the same text in Unicode.
+    /// Nothing is shown: when there is nothing to convert or no telling, the selection stays as
+    /// it is and the system's alert sound says that the key was heard.
+    private func convertSelection(_ client: IMKTextInput) {
+        let target = IMKClient(client: client)
+        composer.commit(client: target)
+        let outcome = SelectionConverter.convertSelection(
+            in: target, shortSource: Session.shared.settings.convertShortSelectionSource)
+        if case .converted = outcome { return }
+        NSSound.beep()
     }
 
     @objc private func openApp(_ sender: Any?) {

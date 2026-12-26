@@ -47,6 +47,27 @@ as issues.
 - Optionally, a tap on a modifier key of your choice turns the word being typed back into the
   keys you pressed and leaves the rest of that word alone.
 
+**Converting old text**
+
+- **Old encodings to Unicode, and back.** The Convert page reads text written in the font
+  encodings TCVN3 (ABC) and VNI Windows and writes it as Unicode, precomposed or combining. It
+  writes the old encodings too.
+- **It finds the encoding itself,** line by line, so an English line among old text stays as it
+  is. A few words alone do not tell their encoding: the page then shows each way to read them
+  and changes nothing until you choose.
+- **Formatted text keeps its formatting.** Text pasted or opened as RTF is read font by font: a
+  heading set in a capitals-only font such as `.VnTimeH` comes out in capitals, and the old
+  fonts become Times New Roman or Arial.
+- **Files.** `.txt`, `.csv`, `.srt` and `.rtf`, read in whatever encoding they were saved in.
+  The result is saved as a new file; the file that was read is never written over.
+- **Other changes.** Marks removed, capitals, small letters, first letters, sentence case, and
+  tone marks moved to the new or the old place.
+- **In any application.** A shortcut of your choice, or *Convert Selection to Unicode* in the
+  input menu, replaces the selected text where it stands while VieTyper is the input source.
+  *Convert to Unicode with VieTyper* in the Services menu does the same under any input source,
+  and the menu bar panel converts what is on the clipboard. Nothing is shown and nothing is
+  asked: text whose encoding is not certain is left as it is.
+
 **The app**
 
 - Installs the input method, turns it on and selects it, without logging out, and removes it
@@ -124,6 +145,11 @@ The input method has been tried by a script that types into real applications
 fields of AppKit and WebKit, TextEdit, Notes, Safari, Microsoft Edge, Visual Studio Code, Xcode
 and Terminal. Other applications, Intel Macs, and macOS 14 to 26, have not been tried yet.
 
+The converter is tested headless with every Vietnamese letter in each encoding, against the
+system's `iconv` where it knows the encoding, with some 20,000 pieces of made-up Vietnamese text
+of one to twenty words, and with 210 lines of English, French, German, Spanish and Portuguese
+that must come out untouched. It has not been tried on other people's real documents yet.
+
 ## Requirements
 
 macOS 14 Sonoma or later, Apple silicon or Intel. No permission is asked for.
@@ -161,6 +187,10 @@ Trash.
   with it.
 - What you type is never written to a file, a log or the pasteboard. It is kept in memory for
   the word being typed and no longer.
+- Text you ask VieTyper to convert is changed in memory and goes back only to where you sent it
+  from: the document, the clipboard or a file you chose. It is never logged, kept or sent
+  anywhere. The clipboard is read only when you press the button, and not at all when what is
+  on it is marked private, as password managers mark what they copy.
 - No account, no telemetry, no analytics.
 - Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.inputmethod.vietyper"'`) carry
   the bundle identifier of an application whose text could not be edited in place, never text.
@@ -174,8 +204,9 @@ More in [SECURITY.md](SECURITY.md).
 - **`VieTyperCore`** (Swift package, Foundation only): the typing engine, which keeps the keys
   of the word being typed and works out its letters, marks and tone from the structure of the
   Vietnamese syllable; the table of syllables it checks words against; the composer, which
-  turns what the engine says into edits of an application's text; and the settings. It is
-  tested headless.
+  turns what the engine says into edits of an application's text; the converter between the
+  old encodings and Unicode, with its tables, its detector and its reader of RTF; and the
+  settings. It is tested headless.
 - **`VieTyperIM`** (InputMethodKit): the input method. It receives the keys, asks the core, and
   puts the text into the application. It reads the settings and writes nothing.
 - **`VieTyperApp`** (SwiftUI and AppKit): the app in `/Applications`. It carries the input

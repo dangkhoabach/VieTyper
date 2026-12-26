@@ -36,6 +36,7 @@ struct ContentView: View {
                 case .typing: TypingPage()
                 case .shortcuts: ShortcutsPage()
                 case .apps: AppsPage()
+                case .convert: ConvertPage()
                 case .setup: SetupPage()
                 case .settings: SettingsPage()
                 }

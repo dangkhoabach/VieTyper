@@ -1,0 +1,6 @@
+[
+  {
+    "keys" : "abc<ctrl-opt-c><wait 300>tin",
+    "expect" : "abctin"
+  }
+]

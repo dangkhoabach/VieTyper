@@ -1,0 +1,26 @@
+[
+  {
+    "keys" : "<cmd-a><wait 150><ctrl-opt-c><wait 350>",
+    "expect" : "c¸c b¹n",
+    "name" : "short",
+    "pre" : "c¸c b¹n"
+  },
+  {
+    "expect" : "Kính gửi các anh chị trong phòng, xin mời mọi người dự họp lúc tám giờ sáng thứ Hai.",
+    "pre" : "Kính gửi các anh chị trong phòng, xin mời mọi người dự họp lúc tám giờ sáng thứ Hai.",
+    "keys" : "<cmd-a><wait 150><ctrl-opt-c><wait 350>",
+    "name" : "unicode"
+  },
+  {
+    "expect" : "Price: 30 × 40 cm, ±5 %",
+    "keys" : "<cmd-a><wait 150><ctrl-opt-c><wait 350>",
+    "name" : "signs",
+    "pre" : "Price: 30 × 40 cm, ±5 %"
+  },
+  {
+    "pre" : "KÝnh göi c¸c anh chÞ trong phßng, xin mêi mäi ng­êi dù häp lóc t¸m giê s¸ng thø Hai.",
+    "keys" : "<ctrl-opt-c><wait 350>",
+    "expect" : "KÝnh göi c¸c anh chÞ trong phßng, xin mêi mäi ng­êi dù häp lóc t¸m giê s¸ng thø Hai.",
+    "name" : "no selection"
+  }
+]

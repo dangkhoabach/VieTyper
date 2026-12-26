@@ -71,6 +71,11 @@ struct ShortcutCapture {
         case cancelled
     }
 
+    /// Modifier keys alone are not taken: the shortcut needs a key.
+    var requiresKey = false
+    /// A shortcut that is in use for something else and is refused.
+    var taken: Shortcut?
+
     private var most = Shortcut()
 
     /// The modifier keys held right now, for showing while the user presses them.
@@ -85,7 +90,7 @@ struct ShortcutCapture {
         }
         defer { most = Shortcut() }
         guard most.hasModifier else { return nil }
-        return most.isUsable ? .recorded(most) : .refused
+        return most.isUsable && !requiresKey && most != taken ? .recorded(most) : .refused
     }
 
     /// A key went down with the modifier keys of `modifiers` held.
@@ -94,6 +99,6 @@ struct ShortcutCapture {
         if keyCode == 53, !modifiers.hasModifier { return .cancelled }
         var shortcut = modifiers.modifiersOnly
         shortcut.keyCode = keyCode
-        return shortcut.isUsable ? .recorded(shortcut) : .refused
+        return shortcut.isUsable && shortcut != taken ? .recorded(shortcut) : .refused
     }
 }

@@ -63,6 +63,22 @@ What is typed is never written to a file, a log or the pasteboard, and is kept i
 for the word being typed. The log carries the bundle identifier of an application whose text
 could not be edited in place, never the text.
 
+Text the user asks VieTyper to convert from an old encoding is changed in memory and goes back
+only to where it came from:
+
+- **The selection.** When the user presses the convert shortcut, or chooses the line in the
+  input menu, the input method reads the selected text of the application through
+  InputMethodKit and writes the converted text over it. It touches no pasteboard.
+- **The Services menu.** macOS hands the selected text to the app and takes the converted text
+  back.
+- **The clipboard.** The app reads it only when the user presses Paste on the Convert page or
+  Convert the clipboard in the menu bar panel, never in the background, and does not read what
+  is marked as private or transient (the types listed at nspasteboard.org).
+- **A file.** The app reads the file the user chose and writes the result only to the file the
+  user names, never over the one it read.
+
+None of that text is logged, stored or sent anywhere.
+
 The input method stores two things, in its own sandbox: which applications could not be edited
 in place, and whether Vietnamese was on, overall and in each application when that setting is
 used. Both are lists of bundle identifiers.
@@ -73,6 +89,8 @@ These are in scope:
 
 - **Typed text leaving the input method:** any text or key written to a file, a log, the
   pasteboard or anywhere else that outlives the word being typed.
+- **Converted text:** text handed over for conversion being written anywhere but back to where
+  it came from, or the clipboard being read without the user pressing the button for it.
 - **Network:** the input method opening a connection of any kind, or a release whose input
   method carries a network entitlement.
 - **The sandbox:** the input method reading or writing outside its sandbox, other than reading

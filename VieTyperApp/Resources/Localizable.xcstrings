@@ -1,12 +1,154 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ → Unicode, %lld letters" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ → Unicode, %2$lld letter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ → Unicode, %lld letters"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → Unicode, %2$lld chữ"
+          }
+        }
+      }
+    },
+    "%lld capital letters need a capital font (.VnTimeH). They are written as small letters here." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capital letter needs a capital font (.VnTimeH). It is written as a small letter here."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capital letters need a capital font (.VnTimeH). They are written as small letters here."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld chữ hoa có dấu cần phông chữ hoa (.VnTimeH). Ở đây chúng được ghi bằng chữ thường."
+          }
+        }
+      }
+    },
+    "%lld characters that are not Vietnamese letters, such as × or ï, have the code of a Vietnamese letter in this encoding. They will show as that letter." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld character that is not a Vietnamese letter, such as × or ï, has the code of a Vietnamese letter in this encoding. It will show as that letter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld characters that are not Vietnamese letters, such as × or ï, have the code of a Vietnamese letter in this encoding. They will show as that letter."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ký tự không phải chữ Việt, như × hay ï, trùng mã với một chữ Việt trong bảng mã này. Chúng sẽ hiện thành chữ đó."
+          }
+        }
+      }
+    },
+    "%lld letters converted" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld letter converted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld letters converted"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chuyển %lld chữ"
+          }
+        }
+      }
+    },
+    "A few words on their own" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi chỉ có vài từ"
+          }
+        }
+      }
+    },
     "A finished word that is not Vietnamese goes back to the keys you typed." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Từ gõ xong mà không phải tiếng Việt sẽ trở lại đúng các phím bạn đã gõ."
+          }
+        }
+      }
+    },
+    "A key together with ⌃, ⌥ or ⌘." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một phím cùng với ⌃, ⌥ hoặc ⌘."
+          }
+        }
+      }
+    },
+    "A letter in TCVN3" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư bằng TCVN3"
           }
         }
       }
@@ -167,12 +309,32 @@
         }
       }
     },
+    "Already Unicode" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã là Unicode"
+          }
+        }
+      }
+    },
     "An app without a rule follows the switch above and gets the Automatic typing mode." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ứng dụng chưa có quy tắc sẽ theo công tắc ở trên và dùng chế độ gõ Tự động."
+          }
+        }
+      }
+    },
+    "An order in VNI" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đơn hàng bằng VNI"
           }
         }
       }
@@ -237,6 +399,16 @@
         }
       }
     },
+    "As written" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ nguyên"
+          }
+        }
+      }
+    },
     "Ask the dictionary about doubled keys" : {
       "localizations" : {
         "vi" : {
@@ -263,6 +435,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "CAPITALS" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CHỮ HOA"
           }
         }
       }
@@ -317,6 +499,16 @@
         }
       }
     },
+    "Choose a text file: .txt, .csv, .srt or .rtf. The file itself is not changed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn một tệp chữ: .txt, .csv, .srt hoặc .rtf. Tệp gốc không bị thay đổi."
+          }
+        }
+      }
+    },
     "Choose an App…" : {
       "localizations" : {
         "vi" : {
@@ -367,12 +559,82 @@
         }
       }
     },
+    "Convert" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển mã"
+          }
+        }
+      }
+    },
+    "Convert the clipboard" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển chữ trong clipboard"
+          }
+        }
+      }
+    },
+    "Convert the selected text with a shortcut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển chữ đang chọn bằng phím tắt"
+          }
+        }
+      }
+    },
+    "Converted text" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ đã chuyển"
+          }
+        }
+      }
+    },
+    "Converting…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chuyển…"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chép"
+          }
+        }
+      }
+    },
     "Copies the input method into the Input Methods folder of your Library." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chép bộ gõ vào thư mục Input Methods trong Library của bạn."
+          }
+        }
+      }
+    },
+    "Copy the result" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chép kết quả"
           }
         }
       }
@@ -497,12 +759,52 @@
         }
       }
     },
+    "First Letters" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoa Đầu Từ"
+          }
+        }
+      }
+    },
     "For example" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ví dụ"
+          }
+        }
+      }
+    },
+    "Formatting is kept." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Định dạng được giữ."
+          }
+        }
+      }
+    },
+    "Formatting is kept. Old fonts become Times New Roman or Arial." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Định dạng được giữ. Phông cũ đổi thành Times New Roman hoặc Arial."
+          }
+        }
+      }
+    },
+    "Formatting is not kept with these choices. Only a conversion to Unicode keeps it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Với các lựa chọn này, định dạng không được giữ. Chỉ khi chuyển sang Unicode thì định dạng mới còn."
           }
         }
       }
@@ -517,12 +819,32 @@
         }
       }
     },
+    "How the text is read" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cách đọc đoạn chữ"
+          }
+        }
+      }
+    },
     "Import…" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhập…"
+          }
+        }
+      }
+    },
+    "In any app" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong ứng dụng bất kỳ"
           }
         }
       }
@@ -617,6 +939,16 @@
         }
       }
     },
+    "Keep" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ"
+          }
+        }
+      }
+    },
     "Keys" : {
       "localizations" : {
         "vi" : {
@@ -647,12 +979,32 @@
         }
       }
     },
+    "Leave as they are" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để nguyên"
+          }
+        }
+      }
+    },
     "Let f, j, w and z start a word" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cho phép f, j, w, z đứng đầu từ"
+          }
+        }
+      }
+    },
+    "Letter case" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoa thường"
           }
         }
       }
@@ -687,6 +1039,27 @@
         }
       }
     },
+    "Lines with a bar beside them do not read as Vietnamese in the old encoding. They are left as they are." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Những dòng có vạch bên cạnh không đọc ra tiếng Việt theo bảng mã cũ nên được để nguyên."
+          }
+        }
+      }
+    },
+    "Lines: %lld converted, %lld kept" : {
+      "comment" : "Convert page: how many lines of a mixed text were converted and how many were left as they are",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chuyển %1$lld dòng, giữ nguyên %2$lld"
+          }
+        }
+      }
+    },
     "macOS did not switch to VieTyper. Choose it from the input menu in the menu bar." : {
       "localizations" : {
         "vi" : {
@@ -707,12 +1080,42 @@
         }
       }
     },
+    "macOS is set not to let VieTyper read the clipboard. Click in the text field and press ⌘V instead." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS đang không cho VieTyper đọc clipboard. Hãy bấm vào ô chữ rồi nhấn ⌘V."
+          }
+        }
+      }
+    },
+    "macOS is set not to let VieTyper read the clipboard. Open Convert, click in the text field and press ⌘V." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS đang không cho VieTyper đọc clipboard. Hãy mở trang Chuyển mã, bấm vào ô chữ rồi nhấn ⌘V."
+          }
+        }
+      }
+    },
     "Makes VieTyper the input source in use. You can also choose it from the input menu in the menu bar." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chuyển sang dùng VieTyper làm nguồn đầu vào. Bạn cũng có thể chọn nó từ menu đầu vào trên thanh menu."
+          }
+        }
+      }
+    },
+    "Marks" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu"
           }
         }
       }
@@ -753,6 +1156,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không cần quyền Trợ năng hay Giám sát đầu vào"
+          }
+        }
+      }
+    },
+    "No marks" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ dấu"
           }
         }
       }
@@ -857,6 +1270,66 @@
         }
       }
     },
+    "Not set" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa đặt"
+          }
+        }
+      }
+    },
+    "Not sure" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chắc"
+          }
+        }
+      }
+    },
+    "Not sure which encoding this is" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chắc đây là bảng mã nào"
+          }
+        }
+      }
+    },
+    "Nothing to convert" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có gì cần chuyển"
+          }
+        }
+      }
+    },
+    "Nothing to convert: the clipboard holds no text in an old encoding." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có gì cần chuyển: clipboard không có chữ ở bảng mã cũ."
+          }
+        }
+      }
+    },
+    "Nothing you put here is kept or sent anywhere." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ bạn đưa vào đây không được lưu và không gửi đi đâu."
+          }
+        }
+      }
+    },
     "Nothing you type is stored or sent" : {
       "localizations" : {
         "vi" : {
@@ -907,6 +1380,34 @@
         }
       }
     },
+    "Old fonts → Unicode, %lld letters" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Old fonts → Unicode, %lld letter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Old fonts → Unicode, %lld letters"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phông cũ → Unicode, %lld chữ"
+          }
+        }
+      }
+    },
     "Once a day. Off: updates happen only when you ask for them." : {
       "localizations" : {
         "vi" : {
@@ -937,6 +1438,16 @@
         }
       }
     },
+    "Open Convert…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Chuyển mã…"
+          }
+        }
+      }
+    },
     "Open Releases" : {
       "localizations" : {
         "vi" : {
@@ -953,6 +1464,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở Cài đặt hệ thống…"
+          }
+        }
+      }
+    },
+    "Open…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở…"
           }
         }
       }
@@ -977,12 +1498,52 @@
         }
       }
     },
+    "Paste" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán"
+          }
+        }
+      }
+    },
+    "Paste or type text here, or open a file." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán hoặc gõ chữ vào đây, hoặc mở một tệp."
+          }
+        }
+      }
+    },
+    "Paste the text on the clipboard" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán chữ đang ở clipboard"
+          }
+        }
+      }
+    },
     "Permission to send keys" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quyền gửi phím"
+          }
+        }
+      }
+    },
+    "Plain Unicode" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unicode thường"
           }
         }
       }
@@ -1033,6 +1594,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thoát VieTyper"
+          }
+        }
+      }
+    },
+    "Read as %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc theo %@"
+          }
+        }
+      }
+    },
+    "Read as Unicode" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc theo Unicode"
+          }
+        }
+      }
+    },
+    "Read by its fonts" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc theo phông chữ"
+          }
+        }
+      }
+    },
+    "Read the text as" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc chữ theo"
+          }
+        }
+      }
+    },
+    "Reads as %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc là %@"
           }
         }
       }
@@ -1127,6 +1738,26 @@
         }
       }
     },
+    "Saved as “%@”" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu thành “%@”"
+          }
+        }
+      }
+    },
+    "Save…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu…"
+          }
+        }
+      }
+    },
     "Search" : {
       "localizations" : {
         "vi" : {
@@ -1143,6 +1774,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chọn"
+          }
+        }
+      }
+    },
+    "Select the text, then choose Services › Convert to Unicode with VieTyper in the app's menu or with a right click. While VieTyper is the input method in use, its menu in the menu bar has Convert Selection to Unicode too." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn chữ, rồi chọn Dịch vụ › Chuyển sang Unicode bằng VieTyper trong menu của ứng dụng hoặc bằng chuột phải. Khi VieTyper là bộ gõ đang chọn, menu của nó trên thanh menu cũng có dòng Chuyển chữ đang chọn sang Unicode."
+          }
+        }
+      }
+    },
+    "Sentence" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoa đầu câu"
           }
         }
       }
@@ -1207,12 +1858,42 @@
         }
       }
     },
+    "Showing only the beginning of a long text. All of it is converted." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ hiện phần đầu của đoạn chữ dài. Toàn bộ vẫn được chuyển."
+          }
+        }
+      }
+    },
     "Simple Telex" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telex đơn giản"
+          }
+        }
+      }
+    },
+    "small" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chữ thường"
+          }
+        }
+      }
+    },
+    "Something else was copied meanwhile. The clipboard is left as it is." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong lúc đó đã có thứ khác được chép. Clipboard được giữ nguyên."
           }
         }
       }
@@ -1377,6 +2058,36 @@
         }
       }
     },
+    "The clipboard holds no text." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipboard không có chữ."
+          }
+        }
+      }
+    },
+    "The clipboard holds something marked private. VieTyper did not read it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipboard đang giữ thứ được đánh dấu riêng tư. VieTyper không đọc nó."
+          }
+        }
+      }
+    },
+    "The file could not be saved. %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lưu được tệp. %@"
+          }
+        }
+      }
+    },
     "The keys you type go through VieTyper now." : {
       "localizations" : {
         "vi" : {
@@ -1393,6 +2104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kiểu mới viết hoà, thuý. Kiểu cũ viết hòa, thúy."
+          }
+        }
+      }
+    },
+    "The text was in a capital font (.VnTimeH)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ nằm trong phông chữ hoa (.VnTimeH)"
           }
         }
       }
@@ -1427,6 +2148,16 @@
         }
       }
     },
+    "There is too little text to tell. Choose how to read it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn chữ quá ngắn để biết chắc. Hãy chọn cách đọc."
+          }
+        }
+      }
+    },
     "This build has no update address, so it cannot check for updates. New versions are on GitHub." : {
       "localizations" : {
         "vi" : {
@@ -1457,7 +2188,27 @@
         }
       }
     },
+    "This is longer than VieTyper converts at once (20 MB)." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn này dài hơn mức VieTyper chuyển trong một lần (20 MB)."
+          }
+        }
+      }
+    },
     "Tone mark position" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vị trí dấu thanh"
+          }
+        }
+      }
+    },
+    "Tone placement" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -1473,6 +2224,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dấu thanh"
+          }
+        }
+      }
+    },
+    "Too little text does not tell its encoding. Without a choice here it is left as it is." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn chữ quá ngắn thì không biết chắc bảng mã. Không chọn ở đây thì nó được để nguyên."
+          }
+        }
+      }
+    },
+    "Too little text to tell its encoding. Open Convert to choose." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn chữ quá ngắn để biết chắc bảng mã. Mở Chuyển mã để chọn."
+          }
+        }
+      }
+    },
+    "Tools" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Công cụ"
           }
         }
       }
@@ -1493,6 +2274,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gõ thử tiếng Việt tại đây"
+          }
+        }
+      }
+    },
+    "Try with" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử với"
+          }
+        }
+      }
+    },
+    "Turn it into" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển thành"
           }
         }
       }
@@ -1697,6 +2498,36 @@
         }
       }
     },
+    "Unicode" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unicode dựng sẵn"
+          }
+        }
+      }
+    },
+    "Unicode, combining" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unicode tổ hợp"
+          }
+        }
+      }
+    },
+    "Unicode, leave as it is" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unicode, để nguyên"
+          }
+        }
+      }
+    },
     "Update" : {
       "localizations" : {
         "vi" : {
@@ -1717,12 +2548,32 @@
         }
       }
     },
+    "Use a key together with ⌃, ⌥ or ⌘ that is not the shortcut for Vietnamese and English." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy dùng một phím cùng với ⌃, ⌥ hoặc ⌘, khác với phím tắt đổi Việt và Anh."
+          }
+        }
+      }
+    },
     "Use text shortcuts" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dùng gõ tắt"
+          }
+        }
+      }
+    },
+    "Use two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘, that is not the shortcut for converting text." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy dùng từ hai phím ⌃ ⌥ ⇧ ⌘ trở lên, hoặc một phím đi cùng ⌃, ⌥ hay ⌘, và không trùng phím tắt chuyển mã."
           }
         }
       }
@@ -1793,6 +2644,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VieTyper trả lời khi nó là nguồn đầu vào đang dùng."
+          }
+        }
+      }
+    },
+    "VieTyper does not read .%@ files. Open the file in its own app, copy the text and paste it here." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VieTyper không đọc tệp .%@. Hãy mở tệp bằng ứng dụng của nó, chép chữ rồi dán vào đây."
+          }
+        }
+      }
+    },
+    "VieTyper does not write over the file it read. Choose another name." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VieTyper không ghi đè lên tệp đã đọc. Hãy chọn tên khác."
           }
         }
       }
@@ -1877,12 +2748,42 @@
         }
       }
     },
+    "What you get" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết quả"
+          }
+        }
+      }
+    },
+    "What you have" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ đang có"
+          }
+        }
+      }
+    },
     "Windows programs" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chương trình Windows"
+          }
+        }
+      }
+    },
+    "Without a shortcut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng phím tắt"
           }
         }
       }
@@ -1897,12 +2798,32 @@
         }
       }
     },
+    "Works while VieTyper is the input method in use. The text is replaced where it stands; its font is not changed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng được khi VieTyper là bộ gõ đang chọn. Chữ được thay tại chỗ; phông chữ không đổi."
+          }
+        }
+      }
+    },
     "Your settings and text shortcuts stay in a file on this Mac. The only connection VieTyper makes is to look for its own updates." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cài đặt và danh sách gõ tắt nằm trong một tệp trên máy Mac này. Kết nối duy nhất của VieTyper là để tìm bản cập nhật của chính nó."
+          }
+        }
+      }
+    },
+    "“%@” could not be read as text." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được “%@” như một tệp chữ."
           }
         }
       }

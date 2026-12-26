@@ -7,6 +7,8 @@
 //   keydriver source [<input source id>]                            show, or select, the input source
 //   keydriver forget                                                make VieTyper try every application in place again
 //   keydriver run <cases.json> --pid <hostlab pid> [--kinds a,b] [--out results.json]
+//   keydriver ax --pid <pid> --find "<title>" [--press 1]             value of the element with that title or label, or press it
+//   keydriver service "<menu title>" --file <text file> [--rtf <file>] run an entry of the Services menu on a text
 //
 // Keys: plain characters, and <bs> <ret> <tab> <esc> <left> <right> <up> <down> <fdel> <wait 200>, with
 // cmd- opt- ctrl- shift- in front; <tap ctrl-shift> is modifier keys pressed and let go on their own. The key codes are those of the U.S. layout. Typing stops as soon as the
@@ -210,6 +212,48 @@ case "front":
     print(option("--bring") != nil ? bringToFront(pid_t(option("--pid")!)!) : isFront(pid_t(option("--pid")!)!))
 case "axvalue":
     print(axValue(pid: pid_t(option("--pid")!)!) ?? "<nil>")
+case "ax":
+    // Finds an element of the application by its title or its label: in its windows, its menus
+    // and its menu bar item. Prints the element's text, or presses it.
+    func text(_ element: AXUIElement, _ attribute: String) -> String? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return nil }
+        return value as? String
+    }
+    func find(_ element: AXUIElement, _ wanted: String, depth: Int) -> AXUIElement? {
+        if depth > 0, text(element, kAXTitleAttribute) == wanted || text(element, kAXDescriptionAttribute) == wanted { return element }
+        var value: CFTypeRef?
+        guard depth < 14, AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &value) == .success,
+              let children = value as? [AXUIElement] else { return nil }
+        for child in children { if let found = find(child, wanted, depth: depth + 1) { return found } }
+        return nil
+    }
+    let app = AXUIElementCreateApplication(pid_t(option("--pid")!)!)
+    AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+    var found = find(app, option("--find")!, depth: 0)
+    if found == nil {
+        var extras: CFTypeRef?
+        if AXUIElementCopyAttributeValue(app, "AXExtrasMenuBar" as CFString, &extras) == .success {
+            found = find(extras as! AXUIElement, option("--find")!, depth: 0)
+        }
+    }
+    guard let found else { print("<not found>"); exit(2) }
+    if option("--press") != nil {
+        print(AXUIElementPerformAction(found, kAXPressAction as CFString) == .success)
+    } else {
+        print(text(found, kAXValueAttribute) ?? "<no value>")
+    }
+case "service":
+    // Hands a text to an entry of the Services menu, as an application does with its selection,
+    // on a pasteboard of its own, and prints what comes back.
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    board.clearContents()
+    if let rtf = option("--rtf"), let data = FileManager.default.contents(atPath: rtf) { board.setData(data, forType: .rtf) }
+    board.setString((try? String(contentsOfFile: option("--file")!, encoding: .utf8)) ?? "", forType: .string)
+    guard NSPerformService(args[2], board) else { print("<the service did not run>"); exit(2) }
+    if let out = option("--rtf-out"), let data = board.data(forType: .rtf) { try? data.write(to: URL(fileURLWithPath: out)) }
+    print(board.string(forType: .string) ?? "<nothing came back>")
 case "forget":
     DistributedNotificationCenter.default().postNotificationName(
         .init("com.dangkhoabach.vietyper.forget-applications"), object: nil, userInfo: nil, deliverImmediately: true)
@@ -294,5 +338,5 @@ case "run":
         try! JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]).write(to: URL(fileURLWithPath: out))
     }
 default:
-    print("usage: keydriver type|front|axvalue|axset|source|run …  (see the top of main.swift)")
+    print("usage: keydriver type|front|axvalue|axset|ax|service|source|run …  (see the top of main.swift)")
 }

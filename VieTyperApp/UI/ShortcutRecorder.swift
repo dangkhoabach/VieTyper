@@ -2,9 +2,15 @@ import AppKit
 import SwiftUI
 import VieTyperCore
 
-/// The row that shows the Vietnamese and English shortcut as key caps and records a new one.
+/// The row that shows a shortcut as key caps and records a new one.
 struct ShortcutRecorderRow: View {
     @Binding var shortcut: Shortcut
+    /// The shortcut needs a key: modifier keys alone are refused.
+    var requiresKey = false
+    /// A shortcut already in use for something else, which is refused.
+    var taken: Shortcut?
+    /// Told when the row starts and stops listening to the keyboard.
+    var recordingChanged: (Bool) -> Void = { _ in }
 
     @State private var isRecording = false
     @State private var held = Shortcut()
@@ -16,12 +22,11 @@ struct ShortcutRecorderRow: View {
                 Text("Keys").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.text)
                 Group {
                     if wasRefused {
-                        Text("Use two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘.")
-                            .foregroundStyle(Theme.warning)
+                        Text(refusal).foregroundStyle(Theme.warning)
                     } else if isRecording {
                         Text("Press the keys, then let go. Esc cancels.").foregroundStyle(Theme.muted)
                     } else {
-                        Text("Two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘.").foregroundStyle(Theme.muted)
+                        Text(rule).foregroundStyle(Theme.muted)
                     }
                 }
                 .font(.system(size: 12))
@@ -37,7 +42,11 @@ struct ShortcutRecorderRow: View {
                 }
                 Button("Cancel") { stop() }.quietButton()
             } else {
-                KeyCaps(keys: shortcut.keyCaps)
+                if shortcut.isUsable {
+                    KeyCaps(keys: shortcut.keyCaps)
+                } else {
+                    Text("Not set").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                }
                 Button("Record…") {
                     wasRefused = false
                     isRecording = true
@@ -49,7 +58,7 @@ struct ShortcutRecorderRow: View {
         .frame(minHeight: 50)
         .background {
             if isRecording {
-                ShortcutCatcher { outcome, heldNow in
+                ShortcutCatcher(requiresKey: requiresKey, taken: taken) { outcome, heldNow in
                     held = heldNow
                     switch outcome {
                     case .recorded(let recorded):
@@ -66,6 +75,21 @@ struct ShortcutRecorderRow: View {
             }
         }
         .accessibilityElement(children: .contain)
+        .onChange(of: isRecording) { _, now in recordingChanged(now) }
+        .onDisappear { if isRecording { recordingChanged(false) } }
+    }
+
+    /// What makes a shortcut, and the same said after one was refused.
+    private var rule: LocalizedStringKey {
+        requiresKey ? "A key together with ⌃, ⌥ or ⌘." : "Two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘."
+    }
+
+    private var refusal: LocalizedStringKey {
+        requiresKey
+            ? "Use a key together with ⌃, ⌥ or ⌘ that is not the shortcut for Vietnamese and English."
+            : taken == nil
+                ? "Use two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘."
+                : "Use two or more of ⌃ ⌥ ⇧ ⌘ alone, or a key together with ⌃, ⌥ or ⌘, that is not the shortcut for converting text."
     }
 
     private func stop() {
@@ -78,10 +102,14 @@ struct ShortcutRecorderRow: View {
 /// Holds the keyboard while a shortcut is recorded and passes what is pressed through
 /// `ShortcutCapture`.
 private struct ShortcutCatcher: NSViewRepresentable {
+    var requiresKey = false
+    var taken: Shortcut?
     let report: (ShortcutCapture.Outcome?, Shortcut) -> Void
 
     func makeNSView(context: Context) -> CatcherView {
         let view = CatcherView()
+        view.capture.requiresKey = requiresKey
+        view.capture.taken = taken
         view.report = report
         DispatchQueue.main.async { view.window?.makeFirstResponder(view) }
         return view
@@ -93,7 +121,7 @@ private struct ShortcutCatcher: NSViewRepresentable {
 
     final class CatcherView: NSView {
         var report: ((ShortcutCapture.Outcome?, Shortcut) -> Void)?
-        private var capture = ShortcutCapture()
+        var capture = ShortcutCapture()
 
         override var acceptsFirstResponder: Bool { true }
 

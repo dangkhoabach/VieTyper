@@ -107,7 +107,9 @@ struct SetupPage: View {
                       detail: "Press it in any app to go between Vietnamese and English.",
                       isOn: $store.settings.toggleShortcutEnabled)
             RowDivider()
-            ShortcutRecorderRow(shortcut: $store.settings.toggleShortcut)
+            ShortcutRecorderRow(
+                shortcut: $store.settings.toggleShortcut,
+                taken: store.settings.convertShortcut.isUsable ? store.settings.convertShortcut : nil)
                 .disabled(!store.settings.toggleShortcutEnabled)
                 .opacity(store.settings.toggleShortcutEnabled ? 1 : 0.5)
             RowDivider()

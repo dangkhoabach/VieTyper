@@ -26,6 +26,8 @@ private struct MenuBarPanelContent: View {
     @Bindable private var store = SettingsStore.shared
     private let inputMethod = InputMethodStatus.shared
     private let language = LanguageStatus.shared
+    private let converter = ClipboardConverter.shared
+    private let clipboard = LaunchOptions.makeClipboard()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -62,6 +64,7 @@ private struct MenuBarPanelContent: View {
                 }
                 .padding(.horizontal, 14)
                 .cardSurface(radius: 12)
+                clipboardCard
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 14)
@@ -111,6 +114,62 @@ private struct MenuBarPanelContent: View {
         }
         if let failure = inputMethod.failure {
             Notice(text: failure, tone: .bad).frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Converts what is on the clipboard to Unicode. The clipboard is read when the button is
+    /// pressed, not when the panel opens.
+    private var clipboardCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Button {
+                    Task { await converter.convert(clipboard, shortSource: store.settings.convertShortSelectionSource) }
+                } label: {
+                    Label("Convert the clipboard", systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity)
+                }
+                .quietButton()
+                .disabled(converter.isWorking)
+                Button("Open Convert…") {
+                    StatusBarController.shared.closePanel()
+                    WindowPresenter.show(.convert)
+                }
+                .linkButton()
+                .font(.system(size: 12))
+            }
+            if let report = converter.report {
+                Group {
+                    switch report {
+                    case .converted:
+                        Label { Text(verbatim: clipboardText(of: report)) } icon: { Image(systemName: "checkmark") }
+                            .font(.system(size: 12)).foregroundStyle(Theme.accentText)
+                    case .nothingToConvert, .unsure:
+                        Text(verbatim: clipboardText(of: report)).font(.system(size: 12)).foregroundStyle(Theme.muted)
+                    case .empty, .markedPrivate, .denied, .tooLong, .changedMeanwhile:
+                        Notice(text: clipboardText(of: report))
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(12)
+        .cardSurface(radius: 12)
+    }
+
+    private func clipboardText(of report: ClipboardConverter.Report) -> String {
+        let bundle = AppLocale.bundle
+        let locale = AppLocale.selected.locale
+        return switch report {
+        case .converted(let source?, let letters):
+            String(localized: "\(ConvertPage.name(of: source)) → Unicode, \(letters) letters", bundle: bundle, locale: locale)
+        case .converted(nil, let letters): String(localized: "Old fonts → Unicode, \(letters) letters", bundle: bundle, locale: locale)
+        case .nothingToConvert: String(localized: "Nothing to convert: the clipboard holds no text in an old encoding.", bundle: bundle)
+        case .unsure: String(localized: "Too little text to tell its encoding. Open Convert to choose.", bundle: bundle)
+        case .tooLong: String(localized: "This is longer than VieTyper converts at once (20 MB).", bundle: bundle)
+        case .empty: String(localized: "The clipboard holds no text.", bundle: bundle)
+        case .markedPrivate: String(localized: "The clipboard holds something marked private. VieTyper did not read it.", bundle: bundle)
+        case .denied: String(localized: "macOS is set not to let VieTyper read the clipboard. Open Convert, click in the text field and press ⌘V.", bundle: bundle)
+        case .changedMeanwhile: String(localized: "Something else was copied meanwhile. The clipboard is left as it is.", bundle: bundle)
         }
     }
 
