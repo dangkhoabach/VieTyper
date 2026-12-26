@@ -32,6 +32,8 @@ struct ConvertPage: View {
                     .keyboardShortcut(shortcut("s", .command))
                     .disabled(!session.canUseResult)
             }
+            // Without it the main button, while it cannot be pressed, is drawn inside the glass of the group.
+            ToolbarBreak()
             ToolbarItem(placement: .primaryAction) {
                 MainButton("Copy the result", systemImage: "doc.on.doc") { session.copyResult(to: clipboard) }
                     .keyboardShortcut(shortcut("c", [.command, .shift]))
@@ -531,5 +533,12 @@ struct ToolbarGap: ToolbarContent {
         } else {
             ToolbarItem(placement: .primaryAction) { Spacer() }
         }
+    }
+}
+
+/// Keeps groups of toolbar buttons apart.
+struct ToolbarBreak: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(macOS 26, *) { ToolbarSpacer(.fixed, placement: .primaryAction) }
     }
 }
