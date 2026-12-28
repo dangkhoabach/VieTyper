@@ -94,6 +94,9 @@ public struct Composer {
     /// Direct mode: the last change, when it replaced letters: where it left the caret, how many
     /// UTF-16 units it took away and what it put in their place.
     private var replacement: (caret: Int, removed: Int, added: String)?
+    /// A terminal typed in place: the composition that shows nothing is open, as far as the
+    /// composer knows. While it is, the input method opens it again a moment after each key.
+    public private(set) var holdsComposition = false
     /// Composition mode: the rest of this word is plain text and goes straight to the application.
     private var passingThrough = false
     /// Composition mode: where the caret has to be for the word that is passing through to still
@@ -160,20 +163,26 @@ public struct Composer {
             if staysPlain(key, client) { return false }
             plain = false
         }
-        // A terminal reports no selection either, and has a mode of its own.
-        if rewritesWithKeys, mode != .terminal, client.selection() == nil { return handleWithKeys(key, client) }
+        // A terminal reports no selection either, and has modes of its own.
+        if rewritesWithKeys, mode != .terminal, mode != .terminalInPlace, client.selection() == nil {
+            return handleWithKeys(key, client)
+        }
+        // Left open by a terminal typed in place whose mode was changed in the middle of a word.
+        if mode != .terminalInPlace { release(client) }
         switch mode {
         case .direct: return handleDirect(key, client)
         case .composition: return handleComposition(key, client)
         case .terminal: return handleComposition(key, client, typesControlKeys: true)
+        case .terminalInPlace: return handleTerminalInPlace(key, client)
         }
     }
 
     /// Ends the word without a key: the application lost the keyboard or asked for a commit.
     public mutating func commit(client: TextClient) {
-        if mode != .direct, !keyed, !engine.isEmpty {
+        if mode != .direct, mode != .terminalInPlace, !keyed, !engine.isEmpty {
             client.insert(engine.finish(isForeignWord: isForeignWord), replacing: nil)
         }
+        release(client)
         reset()
     }
 
@@ -207,6 +216,10 @@ public struct Composer {
             }
             caret = selection.location - shown.utf16.count + typed.utf16.count
             if typed != shown { write(typed, over: shown, at: selection, placed: true, client) }
+        } else if mode == .terminalInPlace {
+            retype(typed, client)
+            release(client)
+            caret = nil
         } else {
             caret = selection.map { $0.location - composed.utf16.count + typed.utf16.count }
             client.insert(typed, replacing: nil)
@@ -747,5 +760,73 @@ public struct Composer {
     private mutating func show(_ text: String, _ client: TextClient) {
         client.setComposition(text)
         composed = text
+    }
+
+    // MARK: A terminal typed in place
+
+    /// The word goes into the terminal as it is typed, and each change is typed over it. That
+    /// takes no answer from the terminal, only every key, and a terminal passes Backspace, Return
+    /// and the arrows on only while a composition is open: one that shows nothing is kept open
+    /// from the first letter of a word to its end.
+    private mutating func handleTerminalInPlace(_ key: Key, _ client: TextClient) -> Bool {
+        // Left open by a word that was forgotten without a word to the terminal.
+        if engine.isEmpty { release(client) }
+        switch key {
+        case .character(let character) where engine.accepts(character):
+            engine.type(character)
+            retype(engine.text, client)
+            hold(client)
+            return true
+        case .backspace:
+            guard !engine.isEmpty else { return false }
+            engine.deleteBackward()
+            retype(engine.text, client)
+            if engine.isEmpty {
+                release(client)
+                forgetWord()
+            } else {
+                hold(client)
+            }
+            return true
+        case .character(let character), .control(let character):
+            guard !engine.isEmpty else { return false }
+            // The key comes after the last change to the word, and the terminal would drop one
+            // that is not a character: it is typed with the word.
+            retype(finished(by: key), client, then: String(character))
+            forgetWord()
+            return true
+        case .other:
+            guard !engine.isEmpty else { return false }
+            retype(finished(by: key), client)
+            release(client)
+            forgetWord()
+            // The terminal drops the key, as it does in `terminal` mode. The input method types
+            // an arrow in its place.
+            return false
+        }
+    }
+
+    /// Types `new` over the word before the caret of a terminal, and `ending` after it: a delete
+    /// character for each character that has to go, then the rest.
+    private mutating func retype(_ new: String, _ client: TextClient, then ending: String = "") {
+        let kept = zip(shown, new).prefix { $0 == $1 }.count
+        let text = String(repeating: "\u{7F}", count: shown.count - kept) + String(new.dropFirst(kept)) + ending
+        if !text.isEmpty {
+            // What is typed takes the place of the composition.
+            client.insert(text, replacing: nil)
+            holdsComposition = false
+        }
+        shown = new
+    }
+
+    private mutating func hold(_ client: TextClient) {
+        client.holdComposition(true)
+        holdsComposition = true
+    }
+
+    private mutating func release(_ client: TextClient) {
+        guard holdsComposition else { return }
+        client.holdComposition(false)
+        holdsComposition = false
     }
 }

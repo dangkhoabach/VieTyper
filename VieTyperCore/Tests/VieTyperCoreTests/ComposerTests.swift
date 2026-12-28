@@ -23,8 +23,12 @@ final class FakeClient: TextClient {
     var textFurtherBehind = 0
     private var past: [(units: [UInt16], caret: Int)] = []
     /// A terminal: a key that is not a character is dropped when it is pressed while a composition
-    /// is open, and a carriage return typed by the input method starts a new line.
+    /// is open, and a carriage return typed by the input method starts a new line. A delete
+    /// character typed by the input method takes away the character before the caret.
     var isTerminal = false
+    /// The composition that shows nothing is open, and how often it was opened.
+    var holding = false
+    var holds = 0
     /// Like the editor of Visual Studio Code: after a replacement the text is reported as it was
     /// before it, until letters are added again. The caret is reported where it is.
     var showsReplacementsLate = false
@@ -87,6 +91,24 @@ final class FakeClient: TextClient {
     func insert(_ text: String, replacing range: TextSpan?) {
         edits += 1
         composition = ""
+        holding = false
+        if isTerminal, range == nil, text.contains("\u{7F}") {
+            // The program on the other side takes the characters one by one.
+            for character in text {
+                if character == "\u{7F}" {
+                    if caret > 0 {
+                        units.remove(at: caret - 1)
+                        caret -= 1
+                    }
+                } else {
+                    let added = Array(String(character == "\r" ? "\n" : character).utf16)
+                    units.insert(contentsOf: added, at: caret)
+                    caret += added.count
+                }
+            }
+            remember()
+            return
+        }
         var target = TextSpan(location: caret, length: selected)
         if let range, !ignoresReplacementRange { target = range }
         unitsBeforeReplacement = showsReplacementsLate && range != nil ? unitsBeforeReplacement ?? units : nil
@@ -105,6 +127,11 @@ final class FakeClient: TextClient {
     func setComposition(_ text: String) {
         composition = text
         remember()
+    }
+
+    func holdComposition(_ open: Bool) {
+        holding = open
+        if open { holds += 1 }
     }
 
     func rewrite(last count: Int, with text: String, repeatsKey: Bool) {
@@ -151,7 +178,12 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
             continue
         }
         let key: Key = character == "\u{8}" ? .backspace : character == "\n" ? .control("\r") : character == "\u{1B}" ? .other : .character(character)
-        let wasComposing = !client.composition.isEmpty
+        let wasComposing = !client.composition.isEmpty || client.holding
+        if composer.mode == .terminalInPlace, !wasComposing, character == "\u{8}" || character == "\n" || character == "\u{1B}" {
+            // Outside a composition a terminal keeps these keys to itself.
+            client.typeNatively(key, character == "\n" ? "\n" : nil)
+            continue
+        }
         var passes = !composer.handle(key, client: client)
         if !passes, client.repeatsKey {
             // The key was sent again behind a rewrite, and arrives like a key that was typed.
@@ -191,7 +223,7 @@ func type(_ keys: String, to composer: inout Composer, _ client: FakeClient, clo
     func sentencesComeOutTheSameInEveryMode(mode: OutputMode) {
         for (keys, expected) in Self.sentences {
             let client = FakeClient()
-            client.isTerminal = mode == .terminal
+            client.isTerminal = mode == .terminal || mode == .terminalInPlace
             var composer = Composer(mode: mode)
             send(keys, to: &composer, client)
             #expect(client.display == expected, "\(keys)")
@@ -524,6 +556,70 @@ func type(_ keys: String, to composer: inout Composer, _ client: FakeClient, clo
         other.caret = 2
         send("vieetj ", to: &second, other)
         #expect(other.text == "abviệt  windowsserver")
+    }
+
+    @Test func aTerminalTypedInPlaceShowsNoComposition() {
+        let client = FakeClient()
+        client.isTerminal = true
+        client.reportsSelection = false
+        client.canReadText = false
+        var composer = Composer(mode: .terminalInPlace)
+        composer.rewritesWithKeys = true
+        send("git commit -m \"suwar looix gox tieengs Vieetj\"\nls\n\n", to: &composer, client)
+        #expect(client.text == "git commit -m \"sửa lỗi gõ tiếng Việt\"\nls\n\n")
+        #expect(client.composition.isEmpty && !client.holding && client.rewrites == 0)
+        // The word is in the terminal while it is typed, under a composition that shows nothing.
+        send("vieej", to: &composer, client)
+        #expect(client.text.hasSuffix("việ") && client.composition.isEmpty && client.holding && composer.holdsComposition)
+        send("t ", to: &composer, client)
+        #expect(client.text.hasSuffix("việt ") && !client.holding && !composer.holdsComposition)
+    }
+
+    @Test func aTerminalTypedInPlaceIsToldAboutBackspaceAndReturnWhileAWordLasts() {
+        let client = FakeClient()
+        client.isTerminal = true
+        var composer = Composer(mode: .terminalInPlace)
+        // Backspace inside the word, down to nothing and beyond: the last one is the terminal's own.
+        send("ls vieejt\u{8}\u{8}t\n", to: &composer, client)
+        #expect(client.text == "ls vit\n")
+        send("ab vieejt\u{8}\u{8}\u{8}\u{8}\u{8}c\n", to: &composer, client)
+        #expect(client.text == "ls vit\nabc\n" && !client.holding)
+        // A word ended by Return is finished like any other: an English word gets its letters back.
+        send("text\nass\n", to: &composer, client)
+        #expect(client.text == "ls vit\nabc\ntext\nas\n")
+    }
+
+    @Test func aTerminalTypedInPlaceDropsAKeyThatOnlyMovesAwayAndFinishesTheWord() {
+        let client = FakeClient()
+        client.isTerminal = true
+        var composer = Composer(mode: .terminalInPlace)
+        send("vieejt\u{1B}", to: &composer, client)
+        #expect(client.text == "việt" && !client.holding)
+        // The next word is a word of its own.
+        send("s \n", to: &composer, client)
+        #expect(client.text == "việts \n")
+    }
+
+    @Test func aWordCutShortInATerminalTypedInPlaceLeavesNothingBehind() {
+        // The window loses the keyboard in the middle of a word.
+        let client = FakeClient()
+        client.isTerminal = true
+        var composer = Composer(mode: .terminalInPlace)
+        send("vie", to: &composer, client)
+        composer.commit(client: client)
+        #expect(client.text == "vie" && !client.holding && !composer.holdsComposition)
+        send("tj\n", to: &composer, client)
+        #expect(client.text == "vietj\n")
+        // A word forgotten without a word to the terminal: the composition is closed at the next key.
+        send("vie", to: &composer, client)
+        composer.reset()
+        #expect(client.holding)
+        send("s", to: &composer, client)
+        #expect(client.text == "vietj\nvies" && client.holding)
+        // In another mode it is closed too.
+        composer.setMode(.terminal)
+        send("a", to: &composer, client)
+        #expect(!client.holding && client.composition == "a")
     }
 
     @Test func aTerminalHoldsEveryWordUntilItEnds() {
@@ -905,7 +1001,7 @@ func type(_ keys: String, to composer: inout Composer, _ client: FakeClient, clo
         ]
         for (keys, expected) in cases {
             let client = FakeClient()
-            client.isTerminal = mode == .terminal
+            client.isTerminal = mode == .terminal || mode == .terminalInPlace
             var composer = Composer(mode: mode)
             send(keys, to: &composer, client)
             #expect(client.display == expected, "\(keys)")

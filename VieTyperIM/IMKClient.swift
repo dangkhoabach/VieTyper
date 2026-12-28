@@ -41,4 +41,12 @@ struct IMKClient: TextClient {
             selectionRange: NSRange(location: text.utf16.count, length: 0),
             replacementRange: IMKClient.nowhere)
     }
+
+    func holdComposition(_ open: Bool) {
+        // A word joiner with the caret before it: Terminal draws nothing for it and leaves the
+        // caret where it is. With the caret after it the caret stands one cell to the right, a
+        // zero-width space is drawn as an underlined cell, and an empty string is no composition.
+        let held: Any = open ? NSAttributedString(string: "\u{2060}") : ""
+        client.setMarkedText(held, selectionRange: NSRange(location: 0, length: 0), replacementRange: IMKClient.nowhere)
+    }
 }

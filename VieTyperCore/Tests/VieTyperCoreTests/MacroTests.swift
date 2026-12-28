@@ -20,7 +20,7 @@ import Testing
             ("v ", "v "),
         ] {
             let client = FakeClient()
-            client.isTerminal = mode == .terminal
+            client.isTerminal = mode == .terminal || mode == .terminalInPlace
             var composer = Composer(mode: mode)
             composer.macros = Self.table
             send(keys, to: &composer, client)
@@ -31,7 +31,7 @@ import Testing
     @Test(arguments: OutputMode.allCases)
     func movingAwayDoesNotExpand(mode: OutputMode) {
         let client = FakeClient()
-        client.isTerminal = mode == .terminal
+        client.isTerminal = mode == .terminal || mode == .terminalInPlace
         var composer = Composer(mode: mode)
         composer.macros = Self.table
         send("vn\u{1B}", to: &composer, client)

@@ -168,7 +168,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public func outputMode(for bundleID: String, kind: Hosts.Kind) -> OutputMode {
         if let forcedOutput { return forcedOutput }
         switch rule(for: bundleID).output {
-        case .automatic: return Hosts.defaultMode(for: kind)
+        case .automatic: return Hosts.defaultMode(for: kind, bundleID: bundleID)
         case .direct: return .direct
         case .composition: return .composition
         case .terminal: return .terminal

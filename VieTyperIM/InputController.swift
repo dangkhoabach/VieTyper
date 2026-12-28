@@ -19,6 +19,11 @@ final class InputController: IMKInputController {
     /// How long after a key the application is asked again, in seconds, and how many times.
     private static let settleDelay = 0.3
     private static let settleTries = 10
+    /// The composition that shows nothing is opened once more this long after a key, in seconds.
+    private static let holdDelay = 0.05
+    private var holdingAgain: DispatchWorkItem?
+    /// What a terminal sends to its program for the arrow keys, by key code.
+    private static let arrows: [UInt16: String] = [123: "\u{1B}[D", 124: "\u{1B}[C", 125: "\u{1B}[B", 126: "\u{1B}[A"]
 
     private static let log = Logger(subsystem: "com.dangkhoabach.inputmethod.vietyper", category: "host")
     private static let modifierKeys: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
@@ -111,6 +116,7 @@ final class InputController: IMKInputController {
         let started = DispatchTime.now().uptimeNanoseconds
         defer { KeyTimer.shared.record(since: started) }
         #endif
+        let held = composer.holdsComposition
         let handled = composer.handle(Key(event), client: IMKClient(client: client, key: event), at: event.timestamp)
         if composer.gaveUpDirectMode, !reportedFailure {
             reportedFailure = true
@@ -119,7 +125,29 @@ final class InputController: IMKInputController {
             InputController.log.notice("direct mode not usable in \(self.host, privacy: .public)")
         }
         settleLater()
+        holdAgainLater()
+        if !handled, held, modifiers.isEmpty, let arrow = InputController.arrows[event.keyCode] {
+            // The terminal drops a key that came while a composition was open. An arrow right
+            // after a word is common, so it is typed the way the terminal would send it.
+            client.insertText(arrow, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            return true
+        }
         return handled
+    }
+
+    /// A terminal typed in place: the program's echo of what was typed over a word arrives after
+    /// the composition was opened, and can leave the caret drawn one cell from the word (zsh,
+    /// after two or more letters were replaced). Opened again once the echo is there, it is right.
+    private func holdAgainLater() {
+        holdingAgain?.cancel()
+        holdingAgain = nil
+        guard composer.holdsComposition else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.composer.holdsComposition, let client = self.client() else { return }
+            IMKClient(client: client).holdComposition(true)
+        }
+        holdingAgain = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + InputController.holdDelay, execute: work)
     }
 
     /// A page that is busy shows a word only after its keys have all come, and such a word stays

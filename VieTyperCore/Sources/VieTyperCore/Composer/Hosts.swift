@@ -25,6 +25,11 @@ public enum Hosts {
         "com.mitchellh.ghostty",
     ]
 
+    /// Terminals that draw nothing for a composition holding only a word joiner (U+2060) with
+    /// the caret before it, and go on passing every key to the input method while it is open.
+    /// Measured in Terminal of macOS 27; the others have not been tried.
+    static let terminalsTypedInPlace: Set<String> = ["com.apple.Terminal"]
+
     /// Visual Studio Code and editors made from its source. Only Visual Studio Code itself was
     /// measured (macOS 27: typed in place, its editor takes every word and its terminal garbles
     /// each word that has a mark); the others carry the same editor and terminal.
@@ -62,12 +67,13 @@ public enum Hosts {
 
     /// The mode an application starts in when the user has not chosen one. A terminal starts
     /// with a composition because it tells the input method nothing about Return, Backspace or
-    /// the arrows unless one is open, so letters typed before cannot be replaced safely. A code
-    /// editor starts in place for the sake of its editor, though the terminal inside it cannot
-    /// be typed in place and the input method cannot tell the two apart.
-    public static func defaultMode(for kind: Kind) -> OutputMode {
+    /// the arrows unless one is open, so letters typed before cannot be replaced safely. Where
+    /// a composition can be kept open without anything to see, it is typed in place under one.
+    /// A code editor starts in place for the sake of its editor, though the terminal inside it
+    /// cannot be typed in place and the input method cannot tell the two apart.
+    public static func defaultMode(for kind: Kind, bundleID: String = "") -> OutputMode {
         switch kind {
-        case .terminal: .terminal
+        case .terminal: terminalsTypedInPlace.contains(bundleID) ? .terminalInPlace : .terminal
         case .codeEditor, .chromium, .other: .direct
         }
     }

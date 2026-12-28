@@ -19,6 +19,9 @@ public protocol TextClient {
     func insert(_ text: String, replacing range: TextSpan?)
     /// Shows `text` as the word still being composed. An empty string removes it.
     func setComposition(_ text: String)
+    /// Opens a composition that shows nothing, or with `false` closes it. A terminal passes
+    /// Backspace, Return and the arrows on to the input method only while a composition is open.
+    func holdComposition(_ open: Bool)
     /// Has the application take away the `count` characters before the caret the way the Backspace
     /// key does, and writes `text` where they were. For an application whose text cannot be
     /// replaced from outside. With `repeatsKey` the key being handled is not used up by this: it
@@ -29,6 +32,8 @@ public protocol TextClient {
 extension TextClient {
     /// Only an application that reports no selection is rewritten with keys.
     public func rewrite(last count: Int, with text: String, repeatsKey: Bool) {}
+    /// Only a terminal is typed in with a composition that shows nothing.
+    public func holdComposition(_ open: Bool) {}
 }
 
 /// A key as the composer sees it.
@@ -61,4 +66,9 @@ public enum OutputMode: String, Codable, Sendable, CaseIterable {
     /// is typed after it as its character. A terminal drops such a key when it is pressed while a
     /// composition is open, and tells the input method nothing about keys pressed outside one.
     case terminal
+    /// For a terminal that draws nothing for a composition without visible text: each change is
+    /// typed over the letters already there, with a delete character for every one that goes, and
+    /// such a composition is kept open while the word lasts, so that the terminal goes on passing
+    /// every key to the input method. Nothing is underlined.
+    case terminalInPlace
 }

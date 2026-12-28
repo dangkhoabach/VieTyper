@@ -64,7 +64,14 @@ import Testing
     @Test func theOutputModeFollowsTheRuleThenTheKindOfApplication() {
         var settings = Settings()
         #expect(settings.outputMode(for: "com.apple.TextEdit", kind: .other) == .direct)
-        #expect(settings.outputMode(for: "com.apple.Terminal", kind: Hosts.kind(of: "com.apple.Terminal")) == .terminal)
+        // Terminal is typed in place under a composition that shows nothing; a terminal in which
+        // that was not measured keeps the underlined way, and so does Terminal when it is told to.
+        #expect(settings.outputMode(for: "com.apple.Terminal", kind: Hosts.kind(of: "com.apple.Terminal")) == .terminalInPlace)
+        #expect(settings.outputMode(for: "com.googlecode.iterm2", kind: Hosts.kind(of: "com.googlecode.iterm2")) == .terminal)
+        #expect(Hosts.defaultMode(for: .terminal) == .terminal)
+        settings.apps["com.apple.Terminal"] = AppRule(output: .terminal)
+        #expect(settings.outputMode(for: "com.apple.Terminal", kind: .terminal) == .terminal)
+        settings.apps["com.apple.Terminal"] = nil
         #expect(settings.outputMode(for: "com.google.Chrome.canary", kind: Hosts.kind(of: "com.google.Chrome.canary")) == .direct)
         #expect(Hosts.fallbackMode(for: Hosts.kind(of: "com.google.Chrome.canary")) == .composition)
         #expect(Hosts.fallbackMode(for: .terminal) == .terminal)
