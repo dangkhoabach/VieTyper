@@ -137,24 +137,27 @@ func type(_ spec: String, pid: pid_t, delay: Double) -> Bool {
             FileHandle.standardError.write("target is not in front; stopped\n".data(using: .utf8)!)
             return false
         }
-        if stroke.code == tapCode {
-            let keys = modifierKeys.filter { stroke.flags.contains($0.1) }
-            var held: CGEventFlags = []
-            for (key, down) in keys.map({ ($0, true) }) + keys.reversed().map({ ($0, false) }) {
-                if down { held.insert(key.1) } else { held.remove(key.1) }
-                let event = CGEvent(keyboardEventSource: source, virtualKey: key.2, keyDown: down)!
-                event.flags = held
-                event.postToPid(pid)
-                Thread.sleep(forTimeInterval: delay / 2)
-            }
-            continue
-        }
-        for down in [true, false] {
-            let event = CGEvent(keyboardEventSource: source, virtualKey: stroke.code, keyDown: down)!
-            event.flags = stroke.flags
+        // The modifier keys of a stroke go down before its key and up after it, as on a keyboard:
+        // an application hears of each of them on its own.
+        let keys = modifierKeys.filter { stroke.flags.contains($0.1) }
+        var held: CGEventFlags = []
+        func press(_ key: (String, CGEventFlags, CGKeyCode), down: Bool) {
+            if down { held.insert(key.1) } else { held.remove(key.1) }
+            let event = CGEvent(keyboardEventSource: source, virtualKey: key.2, keyDown: down)!
+            event.flags = held
             event.postToPid(pid)
             Thread.sleep(forTimeInterval: delay / 2)
         }
+        for key in keys { press(key, down: true) }
+        if stroke.code != tapCode {
+            for down in [true, false] {
+                let event = CGEvent(keyboardEventSource: source, virtualKey: stroke.code, keyDown: down)!
+                event.flags = stroke.flags
+                event.postToPid(pid)
+                Thread.sleep(forTimeInterval: delay / 2)
+            }
+        }
+        for key in keys.reversed() { press(key, down: false) }
     }
     return true
 }

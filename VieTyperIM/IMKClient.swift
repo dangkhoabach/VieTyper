@@ -2,11 +2,18 @@ import Cocoa
 import InputMethodKit
 import VieTyperCore
 
+/// What was inserted while one key was handled, for a terminal, which gets it in one piece.
+final class KeyText {
+    var text = ""
+}
+
 /// The application that has the keyboard, as InputMethodKit hands it over.
 struct IMKClient: TextClient {
     let client: IMKTextInput
     /// The key being handled, for an application that is typed in with keys.
     var key: NSEvent?
+    /// Where inserted text is kept until the key is done with, instead of going to the application.
+    var kept: KeyText?
 
     private static let nowhere = NSRange(location: NSNotFound, length: NSNotFound)
 
@@ -21,6 +28,10 @@ struct IMKClient: TextClient {
     }
 
     func insert(_ text: String, replacing range: TextSpan?) {
+        if let kept, range == nil {
+            kept.text += text
+            return
+        }
         let target = range.map { NSRange(location: $0.location, length: $0.length) } ?? IMKClient.nowhere
         client.insertText(text, replacementRange: target)
     }

@@ -68,6 +68,13 @@ final class InputController: IMKInputController {
         let modifiers = event.modifierFlags.intersection(InputController.modifierKeys)
 
         if event.type == .flagsChanged {
+            if Hosts.keepsModifiedKeys(host), !composer.engine.isEmpty,
+               !modifiers.isDisjoint(with: [.command, .control, .option]),
+               ModifierKeys(modifiers) != watcher.plainWordKeys {
+                // The key that comes next is not shown to the input method. The word ends here,
+                // or it would come out in front of whatever is typed after that key.
+                composer.commit(client: IMKClient(client: client))
+            }
             switch watcher.modifiersChanged(to: ModifierKeys(modifiers), at: event.timestamp) {
             case .toggleLanguage:
                 toggle(client)
@@ -117,7 +124,11 @@ final class InputController: IMKInputController {
         defer { KeyTimer.shared.record(since: started) }
         #endif
         let held = composer.holdsComposition
-        let handled = composer.handle(Key(event), client: IMKClient(client: client, key: event), at: event.timestamp)
+        let composing = composer.mode == .terminal && !composer.engine.isEmpty
+        // What a key inserts to end a word in a terminal goes out in one piece once the key is
+        // done with, together with an arrow that the input method types itself.
+        let kept = composing ? KeyText() : nil
+        var handled = composer.handle(Key(event), client: IMKClient(client: client, key: event, kept: kept), at: event.timestamp)
         if composer.gaveUpDirectMode, !reportedFailure {
             reportedFailure = true
             session.rememberDirectModeFailed(in: host)
@@ -126,11 +137,35 @@ final class InputController: IMKInputController {
         }
         settleLater()
         holdAgainLater()
-        if !handled, held, modifiers.isEmpty, let arrow = InputController.arrows[event.keyCode] {
-            // The terminal drops a key that came while a composition was open. An arrow right
-            // after a word is common, so it is typed the way the terminal would send it.
-            client.insertText(arrow, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
-            return true
+        let nowhere = NSRange(location: NSNotFound, length: NSNotFound)
+        if !handled, modifiers.isEmpty, let arrow = InputController.arrows[event.keyCode] {
+            // The terminal drops a key that came while a composition was open, or the word
+            // would not arrive ahead of the key. An arrow right after a word is common, so it
+            // is typed the way the terminal would send it.
+            if held {
+                client.insertText(arrow, replacementRange: nowhere)
+                handled = true
+            } else if composing, let kept {
+                switch Hosts.arrow(event.keyCode, after: kept.text, in: host) {
+                case .typed:
+                    kept.text += arrow
+                    handled = true
+                case .sentAgain:
+                    handled = true
+                case .passedOn:
+                    break
+                }
+            }
+        }
+        if let text = kept?.text, !text.isEmpty {
+            if Hosts.isReadAsControlKey(text, in: host) {
+                // kitty would send the key and drop the word. Text that arrives when no key is
+                // being handled is sent whole, so it goes in once this key is done with.
+                let later = DispatchWorkItem { [weak self] in self?.client()?.insertText(text, replacementRange: nowhere) }
+                DispatchQueue.main.async(execute: later)
+                return true
+            }
+            client.insertText(text, replacementRange: nowhere)
         }
         return handled
     }

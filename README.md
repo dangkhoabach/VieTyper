@@ -101,10 +101,11 @@ VieTyper has three ways, and picks one for each application:
   composition if you type Vietnamese there.
 - **Terminal.** Like composition, with Return, Tab and the Control keys sent along with the
   word, because terminals drop a key pressed while a word is being composed.
-  Apple's Terminal is typed without the underline: each change is typed over the word, and a
-  composition that shows nothing is kept open while the word lasts, so that Terminal goes on
-  telling VieTyper about Return and Backspace. The other terminals have not been measured that
-  way yet. To have the underline back in Terminal, choose Terminal for it on the Apps page.
+  Apple's Terminal and iTerm2 are typed without the underline: each change is typed over the
+  word, and a composition that shows nothing is kept open while the word lasts, so that the
+  terminal goes on telling VieTyper about Return and Backspace. kitty, WezTerm and Ghostty lose
+  Return under such a composition and keep the underline. To have the underline back in
+  Terminal or iTerm2, choose Terminal for it on the Apps page.
 
 You can choose the way for any application yourself.
 
