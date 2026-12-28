@@ -8,7 +8,9 @@
 The application is given by --pid, or started with --launch (a shell command, {port} is replaced by the
 port of the page) and found with --pgrep. Start browsers and editors with a profile folder of their own,
 so that the run never touches a window in use. --no-in-place leaves out the cases that change a word
-which is already in the field: VieTyper does not do that in Chromium. Examples are in README.md."""
+which is already in the field: VieTyper does not do that in Chromium. --busy 120 makes the page of
+--how web busy for that many milliseconds after every change, so that the browser answers late.
+Examples are in README.md."""
 import argparse, json, os, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -25,6 +27,11 @@ PAGE = """<!doctype html><meta charset=utf-8><title>VieTyper host lab</title>
 <div id=chatdiv contenteditable spellcheck=false style="border:1px solid #888;min-height:30px;padding:4px;white-space:pre-wrap"></div>
 <script>
 let events = [], done = 0, sent = [];
+// A page that is busy after every change, like a heavy web application: the browser then answers
+// questions about the text from what it knew before the change.
+const BUSY = __BUSY__;
+if (BUSY) for (const id of ["input","textarea","editable","chat","chatdiv"])
+  document.getElementById(id).addEventListener("input", () => { const end = performance.now() + BUSY; while (performance.now() < end) {} });
 // Two fields that behave like the box of a chat: Return sends, and the page empties the box itself.
 for (const id of ["chat","chatdiv"]) {
   const el = document.getElementById(id);
@@ -71,11 +78,12 @@ tick();
 class State:
     command = {"id": 0}
     acks = {}
+    busy = 0
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        body = PAGE.encode() if self.path == "/" else json.dumps(State.command).encode()
+        body = PAGE.replace("__BUSY__", str(State.busy)).encode() if self.path == "/" else json.dumps(State.command).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8" if self.path == "/" else "application/json")
         self.send_header("Cache-Control", "no-store")
@@ -102,8 +110,9 @@ def main():
     ap.add_argument("--label", required=True); ap.add_argument("--out"); ap.add_argument("--file"); ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--kinds", default="input,textarea,editable"); ap.add_argument("--delay", default="14")
     ap.add_argument("--serve-only", action="store_true"); ap.add_argument("--launch"); ap.add_argument("--pgrep"); ap.add_argument("--settle", type=float, default=0.3)
-    ap.add_argument("--no-in-place", action="store_true")
+    ap.add_argument("--no-in-place", action="store_true"); ap.add_argument("--busy", type=int, default=0)
     a = ap.parse_args()
+    State.busy = a.busy
     cases = json.load(open(a.cases))
     if a.how == "web" or a.serve_only:
         server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
@@ -169,7 +178,8 @@ def main():
                 if not prepare(case.get("pre", "")): continue
                 time.sleep(0.12)
                 if not typed(case["keys"] + ("<ret>" if a.how == "file" else "")): stopped = True; break
-                time.sleep(a.settle)
+                # A busy page is still working through the keys after the last one.
+                time.sleep(a.settle + a.busy * len(case["keys"]) / 1000)
                 got, events = read()
                 got = got.replace("\u00a0", " ")
                 ok = got.strip("\n") == case["expect"]

@@ -79,11 +79,24 @@ public enum Hosts {
         kind != .codeEditor
     }
 
+    /// Whether an application that left `direct` mode is kept out of it until the next version.
+    /// Not a browser or an application built like one: what can be done there depends on the page
+    /// in it, so each field is tried in place again.
+    public static func remembersFailure(_ kind: Kind) -> Bool {
+        kind == .other
+    }
+
     /// Whether the application's answers about the text around the caret can be believed when
     /// a word begins. Chromium keeps a copy that the page's own script does not update (measured
     /// in Microsoft Edge on macOS 27: a field emptied by the page still reported its old text).
     public static func reportsLiveText(_ kind: Kind) -> Bool {
         kind != .chromium && kind != .codeEditor
+    }
+
+    /// Whether the application passes every key on to the input method. A terminal keeps
+    /// Backspace, Return and the arrows to itself unless a composition is open.
+    public static func tellsEveryKey(_ kind: Kind) -> Bool {
+        kind != .terminal
     }
 
     /// The mode an application is moved to when `direct` mode turns out not to work in it.

@@ -69,7 +69,8 @@ final class Session: @unchecked Sendable {
 
     /// Remembered until the next version: a newer one may type in that application again.
     func rememberDirectModeFailed(in host: String) {
-        guard !host.isEmpty, failedHosts.insert(host).inserted else { return }
+        guard !host.isEmpty, Hosts.remembersFailure(HostInspector.kind(of: host)),
+              failedHosts.insert(host).inserted else { return }
         defaults.set(Array(failedHosts), forKey: Session.failedHostsKey)
     }
 

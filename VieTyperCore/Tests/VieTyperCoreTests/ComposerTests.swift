@@ -16,6 +16,12 @@ final class FakeClient: TextClient {
     /// Like Chromium: the caret is reported as it was this many edits ago.
     var selectionLag = 0
     private var caretHistory: [Int] = []
+    /// Like a browser whose page is busy: the caret and the text are both reported as they were
+    /// this many changes ago.
+    var answersBehind = 0
+    /// The text alone is older still, by this many changes: a browser reports the two apart.
+    var textFurtherBehind = 0
+    private var past: [(units: [UInt16], caret: Int)] = []
     /// A terminal: a key that is not a character is dropped when it is pressed while a composition
     /// is open, and a carriage return typed by the input method starts a new line.
     var isTerminal = false
@@ -36,6 +42,14 @@ final class FakeClient: TextClient {
     init(_ text: String = "") {
         units = Array(text.utf16)
         caret = units.count
+        past = [(units, caret)]
+    }
+
+    /// The text and the caret that questions are answered from.
+    private var answered: (units: [UInt16], caret: Int)? {
+        guard answersBehind + textFurtherBehind > 0 else { return nil }
+        let caret = past[max(0, past.count - 1 - answersBehind)].caret
+        return (past[max(0, past.count - 1 - answersBehind - textFurtherBehind)].units, caret)
     }
 
     var text: String { String(decoding: units, as: UTF16.self) }
@@ -48,6 +62,7 @@ final class FakeClient: TextClient {
 
     func selection() -> TextSpan? {
         guard reportsSelection else { return nil }
+        if let answered { return TextSpan(location: answered.caret, length: 0) }
         // As in a real text view, the composition is part of the text and the caret is at its end.
         let now = caret + composition.utf16.count
         guard selectionLag > 0 else { return TextSpan(location: now, length: selected) }
@@ -58,11 +73,12 @@ final class FakeClient: TextClient {
     /// Called after each edit, so that a lagging client can answer with an older caret.
     private func remember() {
         caretHistory.append(caret + composition.utf16.count)
+        past.append((units, caret))
     }
 
     func text(in range: TextSpan) -> String? {
         guard canReadText else { return nil }
-        let units = unitsBeforeReplacement ?? self.units
+        let units = answered?.units ?? unitsBeforeReplacement ?? self.units
         let end = min(units.count, range.location + range.length)
         guard range.location >= 0, range.location <= end else { return nil }
         return String(decoding: units[range.location..<end], as: UTF16.self)
@@ -115,6 +131,7 @@ final class FakeClient: TextClient {
             } else if caret > 0 {
                 units.remove(at: caret - 1)
                 caret -= 1
+                past.append((units, caret))
             }
         case .control, .other:
             if let character {
@@ -145,6 +162,15 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
             if client.isTerminal, wasComposing, character == "\n" || character == "\u{1B}" { continue }
             client.typeNatively(key, character == "\n" ? "\n" : nil)
         }
+    }
+}
+
+/// Sends `keys` the way a fast typist does, `gap` seconds apart on `clock`.
+func type(_ keys: String, to composer: inout Composer, _ client: FakeClient, clock: inout Double, gap: Double = 0.06) {
+    for character in keys {
+        clock += gap
+        let key: Key = character == "\u{8}" ? .backspace : character == "\n" ? .control("\r") : .character(character)
+        if !composer.handle(key, client: client, at: clock) { client.typeNatively(key, character == "\n" ? "\n" : nil) }
     }
 }
 
@@ -525,21 +551,302 @@ func send(_ keys: String, to composer: inout Composer, _ client: FakeClient) {
         }
     }
 
-    @Test func anApplicationThatAnswersWronglyAtTypingSpeedIsGivenUp() {
-        // The caret answers lag, so the word read back is not the word written, with no time for
-        // a hand to have moved the caret.
-        let client = FakeClient()
-        client.selectionLag = 3
-        var composer = Composer(mode: .direct)
-        var time = 0.0
-        for character in "tieengs vieetj tieengs vieetj " {
-            time += 0.05
-            if !composer.handle(.character(character), client: client, at: time) {
-                client.typeNatively(.character(character), nil)
-            }
+    @Test(arguments: [1, 2, 3])
+    func anApplicationThatAnswersLateIsStillTypedInPlace(behind: Int) {
+        // Every answer is old, caret and text alike, at the speed of a fast typist.
+        // A word is put right once an answer shows its beginning, so the words here are longer
+        // than the application is behind.
+        var sentences = [
+            ("tieengs vieetj ", "tiếng việt "),
+            ("nguwowif\u{8}\u{8}i ", "ngưi "),
+            ("thuowr xuwa ", "thuở xưa "),
+        ]
+        if behind == 1 {
+            sentences += [
+                ("Xin chaof cacs banj!", "Xin chào các bạn!"),
+                ("tooi ddang gox text trong window, user ok.", "tôi đang gõ text trong window, user ok."),
+            ]
         }
-        #expect(composer.gaveUpDirectMode)
-        #expect(composer.mode == .composition)
+        for (keys, expected) in sentences {
+            let client = FakeClient()
+            client.answersBehind = behind
+            var composer = Composer(mode: .direct)
+            // As in a browser, where a word never begins from what the application says is there.
+            composer.trustsSurroundingText = false
+            var clock = 0.0
+            type(keys, to: &composer, client, clock: &clock)
+            #expect(client.text == expected, "\(keys), \(behind) behind")
+            #expect(client.composition.isEmpty && composer.mode == .direct && !composer.gaveUpDirectMode)
+        }
+    }
+
+    @Test(arguments: [(0, 1), (0, 2), (1, 1), (1, 2)])
+    func aCaretAndATextThatAreNotEquallyOldAreStillFollowed(caretBehind: Int, textFurtherBehind: Int) {
+        // Measured in Microsoft Edge with a busy page: the caret is reported where it is, or one
+        // key back, and the text as it was some changes before that.
+        for (keys, expected) in [("tieengs vieetj ", "tiếng việt "), ("dduowcj nguwowif ", "được người "), ("thuowr xuwa ", "thuở xưa ")] {
+            let client = FakeClient()
+            client.answersBehind = caretBehind
+            client.textFurtherBehind = textFurtherBehind
+            var composer = Composer(mode: .direct)
+            composer.trustsSurroundingText = false
+            var clock = 0.0
+            type(keys, to: &composer, client, clock: &clock)
+            #expect(client.text == expected, "\(keys), caret \(caretBehind) and text \(textFurtherBehind) more behind")
+            #expect(client.composition.isEmpty && composer.mode == .direct && !composer.gaveUpDirectMode)
+        }
+    }
+
+    @Test func aShortWordIsPutRightOnceTheApplicationShowsIt() {
+        // One answer behind, the second key of a word cannot be placed: the letter goes in as
+        // typed, and the key that ends the word puts it right.
+        let client = FakeClient()
+        client.answersBehind = 1
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("dd", to: &composer, client, clock: &clock)
+        #expect(client.text == "dd")
+        type("i as ", to: &composer, client, clock: &clock)
+        #expect(client.text == "đi á ")
+    }
+
+    @Test func aWordShorterThanTheApplicationIsBehindIsFollowedThroughTheWordBeforeIt() {
+        // The answers at "gox" show the text as it was before the word began. The "g" that one of
+        // them ends with is the end of "đang", and is not taken for the word.
+        let client = FakeClient()
+        client.answersBehind = 3
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("tooi ddang gox ta aa ", to: &composer, client, clock: &clock)
+        #expect(client.text == "tôi đang gõ ta â ")
+        #expect(composer.mode == .direct)
+    }
+
+    @Test(arguments: [4, 6, 9, 14, 20])
+    func anApplicationThatIsWordsBehindIsStillTypedInPlace(behind: Int) {
+        // A page that takes longer over a key than the keys are apart falls further behind with
+        // every key, until the typing pauses. Here it is that far behind from the first key, so
+        // nothing can be put right before as many keys have been typed: each sentence follows words
+        // that take longer than that.
+        let first = ("xin chaof cacs banj, minhf ", "xin chào các bạn, mình ")
+        let sentences = Self.sentences.filter { $0.0.last?.isLetter == false }
+            + [("Tooi ddang gox tieesng Vieejt, khoong cos looix. ", "Tôi đang gõ tiếng Việt, không có lỗi. ")]
+        for (keys, expected) in sentences {
+            let client = FakeClient()
+            client.answersBehind = behind
+            var composer = Composer(mode: .direct)
+            composer.trustsSurroundingText = false
+            var clock = 0.0
+            type(first.0 + keys, to: &composer, client, clock: &clock)
+            #expect(client.text == first.1 + expected, "\(keys), \(behind) behind")
+            #expect(client.composition.isEmpty && composer.mode == .direct && !composer.gaveUpDirectMode)
+        }
+    }
+
+    @Test func answersOfEveryAgeLeaveTheTextAsItWasTyped() {
+        // The caret and the text are each as old as chance has it, key after key, the way a page
+        // that is busy now and then answers. The last word is typed to a page that keeps up.
+        let keys = "Tooi ddang gox tieesng Vieejt owr ddaay, khoong cos looix naof. Banj as, minhf ddi nhes! "
+        let expected = "Tôi đang gõ tiếng Việt ở đây, không có lỗi nào. Bạn á, mình đi nhé! "
+        for seed in 1...300 {
+            var state = UInt64(seed) &* 0x9E37_79B9_7F4A_7C15
+            func next(_ bound: Int) -> Int {
+                state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+                return Int((state >> 33) % UInt64(bound))
+            }
+            let client = FakeClient()
+            var composer = Composer(mode: .direct)
+            composer.trustsSurroundingText = false
+            var clock = 0.0
+            let deepest = 1 + seed % 12
+            for character in keys {
+                client.answersBehind = next(deepest + 1)
+                client.textFurtherBehind = next(3)
+                type(String(character), to: &composer, client, clock: &clock)
+            }
+            client.answersBehind = 0
+            client.textFurtherBehind = 0
+            type("xong. ", to: &composer, client, clock: &clock)
+            #expect(client.text == expected + "xong. ", "seed \(seed)")
+            #expect(composer.mode == .direct && !composer.gaveUpDirectMode, "seed \(seed)")
+        }
+    }
+
+    @Test func aFirstWordShorterThanTheApplicationIsBehindIsPutRightWithTheNextOne() {
+        // Nothing shows where "as" stands before it ends: it stays as typed, and is put right
+        // together with the first letter that can be placed.
+        let client = FakeClient()
+        client.answersBehind = 3
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("as ", to: &composer, client, clock: &clock)
+        #expect(client.text == "as ")
+        type("dduowcj ", to: &composer, client, clock: &clock)
+        #expect(client.text == "á được ")
+    }
+
+    @Test func wordsLeftAsTypedArePutRightOnceTheApplicationHasCaughtUp() {
+        // The typing stops before the application has shown any of it.
+        let client = FakeClient("xin ")
+        client.answersBehind = 12
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("banj as", to: &composer, client, clock: &clock)
+        #expect(client.text == "xin banj as")
+        #expect(composer.hasUnsettledWords)
+        // Still behind: nothing is touched.
+        let stillBehind = composer.settle(client: client)
+        #expect(stillBehind && client.text == "xin banj as")
+        client.answersBehind = 0
+        let left = composer.settle(client: client)
+        #expect(!left)
+        #expect(client.text == "xin bạn á")
+        #expect(!composer.hasUnsettledWords)
+        // The word goes on from there.
+        type("\u{8}aof ", to: &composer, client, clock: &clock)
+        #expect(client.text == "xin bạn ào ")
+    }
+
+    @Test func wordsLeftAsTypedStayWhenTheCaretIsSomewhereElse() {
+        let client = FakeClient()
+        client.answersBehind = 5
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("as ", to: &composer, client, clock: &clock)
+        client.answersBehind = 0
+        client.caret = 1
+        let left = composer.settle(client: client)
+        #expect(left && client.text == "as ")
+        // A page that keeps up leaves nothing to put right.
+        let quick = FakeClient()
+        var other = Composer(mode: .direct)
+        type("tieengs vieetj", to: &other, quick, clock: &clock)
+        let nothing = other.settle(client: quick)
+        #expect(!other.hasUnsettledWords && !nothing)
+    }
+
+    @Test func aBackspaceThatATerminalKeepsToItselfIsNotTakenForALateAnswer() {
+        // The answer after it shows the word one letter shorter, as a late answer would.
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        composer.seesEveryKey = false
+        var clock = 0.0
+        type("vie", to: &composer, client, clock: &clock)
+        client.typeNatively(.backspace, nil)
+        type("tj ", to: &composer, client, clock: &clock)
+        #expect(client.text == "vịt ")
+        #expect(composer.mode == .direct)
+    }
+
+    @Test func textThatTheApplicationChangedBeforeTheWordIsLeftAlone() {
+        // The application corrects the word before the caret as the space goes in. What was typed
+        // before the next word is then not what stands there.
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("xin teh ", to: &composer, client, clock: &clock)
+        client.units = Array("xin the, ".utf16)
+        client.caret = client.units.count
+        type("dduowcj nguwowif ", to: &composer, client, clock: &clock)
+        #expect(client.text == "xin the, được người ")
+        #expect(composer.mode == .direct && !composer.gaveUpDirectMode)
+    }
+
+    @Test func aPauseBetweenTwoWordsForgetsWhatWasTypedBefore() {
+        // After the pause the caret is put in another place, and the application answers late.
+        let client = FakeClient("mot hai ")
+        client.answersBehind = 1
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("ba ", to: &composer, client, clock: &clock)
+        client.caret = 4
+        clock += 1
+        type("dduowcj ", to: &composer, client, clock: &clock)
+        #expect(client.text == "mot được hai ba ")
+    }
+
+    @Test func answersThatAreLateNowAndThenAreNotHeldAgainstTheApplication() {
+        // Late at the second letter of every twentieth word, and after a Backspace.
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        var expected = ""
+        for round in 0..<200 {
+            let late = round % 20 == 0
+            for (index, character) in "ddaay toois\u{8}i ".enumerated() {
+                client.answersBehind = late && (index == 3 || index == 12) ? 1 : 0
+                type(String(character), to: &composer, client, clock: &clock)
+            }
+            expected += "đây tối "
+        }
+        #expect(client.text == expected)
+        #expect(composer.mode == .direct && !composer.gaveUpDirectMode)
+    }
+
+    @Test func aFieldEmptiedByThePageWhileItsAnswersAreLate() {
+        // The box of a chat after Return: the page empties it, and the application still answers
+        // with the message that was sent.
+        let client = FakeClient()
+        client.answersBehind = 1
+        var composer = Composer(mode: .direct)
+        composer.trustsSurroundingText = false
+        var clock = 0.0
+        type("xin chaof", to: &composer, client, clock: &clock)
+        composer.reset()
+        client.units = []
+        client.caret = 0
+        type("vieetj ddaay ", to: &composer, client, clock: &clock)
+        #expect(client.text == "việt đây ")
+        #expect(composer.mode == .direct)
+    }
+
+    @Test func aCaretPutBackIntoTheWordAfterAPauseEndsTheWord() {
+        // The same answer as a late one, but there was time to click: the word is left alone.
+        let client = FakeClient()
+        var composer = Composer(mode: .direct)
+        var clock = 0.0
+        type("vie", to: &composer, client, clock: &clock)
+        client.caret = 2
+        clock += 1
+        type("s", to: &composer, client, clock: &clock)
+        #expect(client.text == "vise")
+        #expect(composer.mode == .direct)
+    }
+
+    @Test func anApplicationThatDoesNotReplaceWhatItIsAskedToIsGivenUp() {
+        let client = FakeClient()
+        client.ignoresReplacementRange = true
+        var composer = Composer(mode: .direct)
+        var clock = 0.0
+        type("tieengs vieetj ", to: &composer, client, clock: &clock)
+        #expect(composer.gaveUpDirectMode && composer.mode == .composition)
+        // Told to stay in place, it does.
+        let fixed = FakeClient()
+        fixed.ignoresReplacementRange = true
+        var kept = Composer(mode: .direct)
+        kept.allowsFallback = false
+        type("tieengs vieetj tieengs ", to: &kept, fixed, clock: &clock)
+        #expect(!kept.gaveUpDirectMode && kept.mode == .direct)
+    }
+
+    @Test func anApplicationWhoseTextCannotBeReadIsGivenUp() {
+        let client = FakeClient()
+        client.canReadText = false
+        var composer = Composer(mode: .direct)
+        var clock = 0.0
+        // An application that answers late shows nothing of the first words either.
+        type("tieengs vieetj tieengs ", to: &composer, client, clock: &clock)
+        #expect(!composer.gaveUpDirectMode)
+        type("vieetj tieengs vieetj ", to: &composer, client, clock: &clock)
+        #expect(composer.gaveUpDirectMode && composer.mode == .composition)
     }
 
     @Test func anEditorThatShowsReplacementsLateIsStillTypedInPlace() {

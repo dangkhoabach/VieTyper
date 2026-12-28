@@ -5,6 +5,15 @@
 /// put there. A caret moved by the mouse, an autocompletion or anything else it cannot see makes
 /// it start a new word instead of editing the wrong text.
 ///
+/// An application can answer from what it knew a few keys ago: a browser does while its page is
+/// busy, and then both the caret and the text it reports are old, by a word or more when the page
+/// is slower than the typing. The composer keeps the forms that the word, and the words typed
+/// before it without a pause, have had in the document. An answer that ends with an older form,
+/// to a key that came too soon for a hand to have moved the caret, means the application is
+/// behind: the word goes on from where the composer left it. With no form in the answer, nothing
+/// already written is touched: letters go in as typed, and the words are put right at the first
+/// key whose answer shows where they stand, or by `settle` a moment after the last key.
+///
 /// One change made by the application is part of the word: a selection that begins where the
 /// last write left the caret. The address field of a browser adds the rest of an address it
 /// knows after each key and selects what it added. The word goes on before that completion, and
@@ -29,6 +38,10 @@ public struct Composer {
     /// is reported where it is, the text as it was before the last replacement, until the next
     /// letter is added), so an answer that shows the word as it was before is accepted there too.
     public var trustsSurroundingText = true
+    /// Whether the application gives the composer every key it takes. A terminal handles
+    /// Backspace, Return and the arrows without a word to the input method. There an answer that
+    /// shows an older form of the word is not taken for a late one: a letter may have been deleted.
+    public var seesEveryKey = true
     /// The user's text shortcuts. A shortcut is replaced when its word ends with a typed
     /// character, Return or Tab, never when the caret simply moves away.
     public var macros = MacroTable()
@@ -52,14 +65,35 @@ public struct Composer {
     private var caretAfterWrite: Int?
     /// Direct mode: what the word was before each replacement the application has not shown yet.
     private var notYetShown: [String] = []
+    /// Direct mode: the words typed before this one without a pause, each with what ended it:
+    /// `shown` as it stands in the document and `wanted` as it is to stand there. The two differ
+    /// for a word that ended before it could be put right. An application that answers late can
+    /// be a word or more behind.
+    private var earlier: [(shown: String, wanted: String)] = []
+    /// Direct mode: the text of `earlier` as it stands in the document.
+    private var lead: String { earlier.map(\.shown).joined() }
+    /// Direct mode: every form the lead and the word together have had in the document, oldest
+    /// first. The last is `lead` followed by `shown`.
+    private var forms: [String] = []
+    /// Direct mode: where the lead begins, as far as the application's answers have shown.
+    private var lineStart: Int?
+    /// Direct mode: an answer without any form of the word was already counted for this word.
+    private var counted = false
     /// The word is in an application that is typed in with keys. Such an application can ask for
     /// a commit after every key it takes itself (Wine does), which says nothing about the word.
     public private(set) var keyed = false
-    /// Direct mode: read-backs that did not match in a row.
+    /// Direct mode: answers in a row in which the word was not found, once a word for keys that
+    /// came too soon for the caret to have been moved. The application's text cannot be followed.
     private var mismatches = 0
-    /// Direct mode: read-backs that did not match although the key came too soon after the last
-    /// one for the user to have moved the caret. The application's answers cannot be trusted.
+    /// Direct mode: when the first of those answers came.
+    private var unfollowedSince: Double?
+    /// Direct mode: replacements after which the letters that were to go were still there, since
+    /// the last replacement that was seen to arrive. The application does not replace what it is
+    /// asked to.
     private var unexplained = 0
+    /// Direct mode: the last change, when it replaced letters: where it left the caret, how many
+    /// UTF-16 units it took away and what it put in their place.
+    private var replacement: (caret: Int, removed: Int, added: String)?
     /// Composition mode: the rest of this word is plain text and goes straight to the application.
     private var passingThrough = false
     /// Composition mode: where the caret has to be for the word that is passing through to still
@@ -76,10 +110,17 @@ public struct Composer {
     /// This key came too soon after the last one for a hand to have used the mouse in between.
     private var followsQuickly = false
 
-    /// How many read-backs may fail in a row before the application is taken to be unable to
+    /// How many forms of what was typed are kept: an answer older than that is not recognised.
+    static let formLimit = 24
+    /// How long the lead may get, in UTF-16 units, before its oldest words are dropped.
+    static let leadLimit = 32
+    /// How many answers may fail in a row before the application is taken to be unable to
     /// report its text. A person cannot move the caret mid-word that many times running.
     static let mismatchLimit = 3
-    /// How many read-backs may fail with no time for the caret to have been moved.
+    /// How long, in seconds, an application that is typed in quickly may show nothing of it before
+    /// it is taken to be unable to report its text, and not just late.
+    static let lateTime = 2.0
+    /// How many replacements may be found not made before the application is taken not to make them.
     static let unexplainedLimit = 2
     /// The shortest time, in seconds, in which a hand can leave the keys, click and type again.
     static let reachTime = 0.25
@@ -160,12 +201,12 @@ public struct Composer {
             if typed != shown { rewrite(typed, over: shown, client) }
             caret = nil
         } else if mode == .direct {
-            guard let selection, selection.length == 0, confirmShown(before: selection, client) else {
+            guard let selection, selection.length == 0, case .current = standing(at: selection, client) else {
                 reset()
                 return false
             }
             caret = selection.location - shown.utf16.count + typed.utf16.count
-            if typed != shown { write(typed, over: shown, at: selection, client) }
+            if typed != shown { write(typed, over: shown, at: selection, placed: true, client) }
         } else {
             caret = selection.map { $0.location - composed.utf16.count + typed.utf16.count }
             client.insert(typed, replacing: nil)
@@ -199,33 +240,81 @@ public struct Composer {
     // MARK: Direct mode
 
     private mutating func forgetWord() {
+        endWord()
+        earlier.removeAll()
+        forms.removeAll()
+        lineStart = nil
+    }
+
+    /// The word is over. What is known about the text before the caret stays.
+    private mutating func endWord() {
         shown = ""
         keyed = false
         caretAfterWrite = nil
         notYetShown.removeAll()
+        replacement = nil
+        counted = false
+    }
+
+    /// Makes the word that `character` ended, and that character, the last of the earlier words.
+    /// `final` is the word as it was to be left.
+    private mutating func carryWord(_ final: String, endedBy character: Character) {
+        earlier.append((shown + String(character), final + String(character)))
+        endWord()
+        forms.append(lead)
+        trimLine()
+    }
+
+    /// Keeps the earlier words and the forms as short as an answer can be late: the oldest go.
+    private mutating func trimLine() {
+        if forms.count > Composer.formLimit { forms.removeFirst(forms.count - Composer.formLimit) }
+        var gone: [UInt16] = []
+        var left = lead.utf16.count
+        while left > Composer.leadLimit, let first = earlier.first {
+            earlier.removeFirst()
+            gone += first.shown.utf16
+            left -= first.shown.utf16.count
+        }
+        guard !gone.isEmpty else { return }
+        lineStart = lineStart.map { $0 + gone.count }
+        forms = forms.compactMap { form in
+            guard form.utf16.count > gone.count, form.utf16.starts(with: gone) else { return nil }
+            return String(decoding: Array(form.utf16.dropFirst(gone.count)), as: UTF16.self)
+        }
     }
 
     private mutating func handleDirect(_ key: Key, _ client: TextClient) -> Bool {
-        guard let selection = client.selection() else {
+        guard var selection = client.selection() else {
             giveUpDirectMode()
             return handleComposition(key, client, typesControlKeys: mode == .terminal)
         }
+        // Whether it is known where the word stands, so that letters already written can be replaced.
+        var placed = true
         if selection.length > 0, shown.isEmpty || selection.location != caretAfterWrite {
             // Typing replaces the selection; whatever word was tracked is gone.
             engine.reset()
             forgetWord()
-        } else if !confirmShown(before: selection, client) {
-            if mode != .direct { return handleComposition(key, client, typesControlKeys: mode == .terminal) }
+        } else {
+            switch standing(at: selection, client) {
+            case .current: break
+            case .behind(let caret): selection = TextSpan(location: caret, length: 0)
+            case .unknown: placed = false
+            case .gone:
+                if mode != .direct { return handleComposition(key, client, typesControlKeys: mode == .terminal) }
+            }
         }
 
         switch key {
         case .character(let character) where engine.accepts(character):
             var continuesWord = false
-            if engine.isEmpty, selection.length == 0, trustsSurroundingText {
+            // After an earlier word the caret follows the character that ended it.
+            if engine.isEmpty, selection.length == 0, trustsSurroundingText, earlier.isEmpty {
                 switch wordAtCaret(selection, client) {
                 case .none: break
                 case .vietnamese(let word) where editsExistingWords && engine.load(word) && engine.canStillChange:
                     shown = word
+                    forms = [word]
+                    lineStart = selection.location - word.utf16.count
                     continuesWord = true
                 case .vietnamese, .other:
                     // The key goes into a word that is not VieTyper's to change.
@@ -239,10 +328,23 @@ public struct Composer {
                 // into the document is not known: it stays as it is.
                 return leavePlain(from: selection.location + 1)
             }
-            write(engine.text, over: old, at: selection, client)
+            if placed || Composer.extends(old, to: engine.text) {
+                write(engine.text, over: old, at: selection, placed: placed, client)
+            } else {
+                // The letter goes in as typed. The word is put right once it is known where it stands.
+                client.insert(String(character), replacing: nil)
+                shown = old + String(character)
+                forms.append(lead + shown)
+                caretAfterWrite = nil
+                replacement = nil
+            }
             return true
         case .backspace:
-            guard !engine.isEmpty else { return false }
+            guard !engine.isEmpty else {
+                // The application deletes what ended the word before, or something else.
+                forgetWord()
+                return false
+            }
             // The application takes away the completion it added, and the word stays as it is.
             if selection.length > 0 { return false }
             let old = shown
@@ -250,22 +352,67 @@ public struct Composer {
             if engine.text == String(old.dropLast()) {
                 // One letter less: the application deletes it the way it always does.
                 shown = engine.text
-                caretAfterWrite = selection.location - (old.utf16.count - shown.utf16.count)
+                caretAfterWrite = placed ? selection.location - (old.utf16.count - shown.utf16.count) : nil
+                if earlier.isEmpty, shown.isEmpty { forms.removeAll() } else { forms.append(lead + shown) }
+                replacement = nil
                 return false
             }
-            write(engine.text, over: old, at: selection, client)
+            guard placed else {
+                // The application deletes a letter, and what is left is not the engine's word any more.
+                engine.reset()
+                forgetWord()
+                return false
+            }
+            write(engine.text, over: old, at: selection, placed: true, client)
             return true
         case .character, .control, .other:
-            guard !engine.isEmpty else { return false }
+            guard !engine.isEmpty else {
+                // A second space or a mark after one goes with the word before.
+                if case .character(let character) = key, !earlier.isEmpty {
+                    earlier[earlier.count - 1].shown.append(character)
+                    earlier[earlier.count - 1].wanted.append(character)
+                    forms.append(lead)
+                    trimLine()
+                } else {
+                    forgetWord()
+                }
+                return false
+            }
             let old = shown
             let final = finished(by: key)
             // A completion is left for Return or an arrow to take; a character replaces it anyway.
             var keepsCompletion = selection.length > 0
             if case .character = key { keepsCompletion = false }
-            if final != old, !keepsCompletion { write(final, over: old, at: selection, client) }
-            forgetWord()
+            if final != old, !keepsCompletion, placed || Composer.extends(old, to: final) {
+                write(final, over: old, at: selection, placed: placed, client)
+            }
+            // A character goes in after the word, and the next word can follow at once. Any other
+            // key can do anything to the text.
+            if case .character(let character) = key { carryWord(final, endedBy: character) } else { forgetWord() }
             return false
         }
+    }
+
+    /// Words stand in the document as they were typed, because the application had not shown
+    /// where they stood by the time their keys came.
+    public var hasUnsettledWords: Bool {
+        mode == .direct && !keyed && (shown != engine.text || earlier.contains { $0.shown != $0.wanted })
+    }
+
+    /// Puts those words right, when the application now shows the text as the composer left it.
+    /// To be called a moment after the last key. Returns whether they are still as typed, which
+    /// is the case while the application is behind: it is worth trying again a little later.
+    public mutating func settle(client: TextClient) -> Bool {
+        guard hasUnsettledWords else { return false }
+        let line = lead + shown
+        let length = line.utf16.count
+        guard let selection = client.selection(), selection.length == 0, selection.location >= length,
+              client.text(in: TextSpan(location: selection.location - length, length: length)) == line
+        else { return true }
+        lineStart = selection.location - length
+        mismatches = 0
+        write(engine.text, over: shown, at: selection, placed: true, client)
+        return false
     }
 
     /// The word as it is left in the document when `key` ends it.
@@ -275,33 +422,137 @@ public struct Composer {
         return word
     }
 
-    /// Checks that the word the composer wrote is still right before the caret. When it is not,
-    /// the word is forgotten. Returns false when anything was forgotten.
-    private mutating func confirmShown(before selection: TextSpan, _ client: TextClient) -> Bool {
-        guard !shown.isEmpty else { return true }
-        let length = shown.utf16.count
-        let start = selection.location - length
-        if start >= 0 {
-            if client.text(in: TextSpan(location: start, length: length)) == shown {
+    /// What an answer of the application says about the word being typed.
+    private enum Standing {
+        /// The word is right before the caret, as the composer left it.
+        case current
+        /// The application has not caught up with its own text: the caret is at this place by now.
+        case behind(Int)
+        /// No form of the word is in the answer, and no time has passed in which the caret could
+        /// have been moved. The word goes on, but nothing already written can be replaced.
+        case unknown
+        /// The word was forgotten.
+        case gone
+    }
+
+    /// Looks for what the composer wrote before the caret that the application reports.
+    private mutating func standing(at selection: TextSpan, _ client: TextClient) -> Standing {
+        // Too soon for the caret to have been moved, by a hand on the mouse or by a key the
+        // composer was not given.
+        let quick = followsQuickly && seesEveryKey
+        // Before a new word there was time to move it: what was typed before says nothing.
+        if shown.isEmpty, !quick { forgetWord() }
+        let line = lead + shown
+        guard !line.isEmpty else { return .current }
+        let caret = selection.location
+        func ends(with form: String) -> Bool {
+            let length = form.utf16.count
+            return caret >= length && client.text(in: TextSpan(location: caret - length, length: length)) == form
+        }
+        if ends(with: line) {
+            mismatches = 0
+            // A replacement arrived: the application does make them.
+            if !notYetShown.isEmpty { unexplained = 0 }
+            notYetShown.removeAll()
+            lineStart = caret - line.utf16.count
+            return .current
+        }
+        // The caret is where the last write left it and the word reads as it did before a
+        // replacement: the application has not caught up with its own text.
+        let start = caret - shown.utf16.count
+        if start >= 0, !trustsSurroundingText, caret == caretAfterWrite,
+           notYetShown.contains(where: { client.text(in: TextSpan(location: start, length: $0.utf16.count)) == $0 }) {
+            return .current
+        }
+        // The caret is farther on by what was to be taken away, and what was put in is right before
+        // it: the application added the new letters and left the old ones.
+        if let made = replacement, caret == made.caret + made.removed, ends(with: made.added) {
+            engine.reset()
+            forgetWord()
+            unexplained += 1
+            if allowsFallback, unexplained >= Composer.unexplainedLimit { giveUpDirectMode() }
+            return .gone
+        }
+        if let behind = lineStartOfLateAnswer(caret: caret, client) {
+            lineStart = behind
+            if quick {
                 mismatches = 0
-                notYetShown.removeAll()
-                return true
+                return .behind(behind + line.utf16.count)
             }
-            // The caret is where the last write left it and the word reads as it did before a
-            // replacement: the application has not caught up with its own text.
-            if !trustsSurroundingText, selection.location == caretAfterWrite,
-               notYetShown.contains(where: { client.text(in: TextSpan(location: start, length: $0.utf16.count)) == $0 }) {
-                return true
+            // With time to click, the same answer is a caret put back into the word.
+            engine.reset()
+            forgetWord()
+            return .gone
+        }
+        if !earlier.isEmpty, !shown.isEmpty, ends(with: shown), Composer.canBeginWord(at: caret - shown.utf16.count, client) {
+            // The word is there and the earlier words are not, in no form they have had: something
+            // else changed the text before the word.
+            earlier.removeAll()
+            forms = [shown]
+            mismatches = 0
+            notYetShown.removeAll()
+            lineStart = caret - shown.utf16.count
+            return .current
+        }
+        if quick {
+            if !counted {
+                counted = true
+                if mismatches == 0 { unfollowedSince = lastKeyTime }
+                mismatches += 1
             }
+            // An application that answers late shows something of what was typed before long.
+            if allowsFallback, mismatches >= Composer.mismatchLimit, let now = lastKeyTime,
+               unfollowedSince.map({ now - $0 >= Composer.lateTime }) ?? true {
+                giveUpDirectMode()
+                return .gone
+            }
+            return .unknown
         }
         engine.reset()
         forgetWord()
         mismatches += 1
-        if followsQuickly { unexplained += 1 }
-        if allowsFallback, mismatches >= Composer.mismatchLimit || unexplained >= Composer.unexplainedLimit {
-            giveUpDirectMode()
+        if allowsFallback, mismatches >= Composer.mismatchLimit { giveUpDirectMode() }
+        return .gone
+    }
+
+    /// Where the lead begins when the application's answer is an older view of what was typed, nil
+    /// when the answer cannot be read that way. A browser reports the caret and the text apart, and
+    /// one can be older than the other. The caret then stands where one of the forms ended, and the
+    /// text from the start of the lead is one of the forms, not always the same.
+    private func lineStartOfLateAnswer(caret: Int, _ client: TextClient) -> Int? {
+        // Each stretch of the text is asked for once.
+        var answers: [[Int]: String?] = [:]
+        func text(_ start: Int, _ length: Int) -> String? {
+            if let known = answers[[start, length]] { return known }
+            let answer = start >= 0 ? client.text(in: TextSpan(location: start, length: length)) : nil
+            answers[[start, length]] = answer
+            return answer
         }
-        return false
+        // After a letter, what reads like a form is the end of other text.
+        func canBegin(at start: Int) -> Bool {
+            guard start > 0 else { return start == 0 }
+            guard let before = text(start - 1, 1)?.first else { return false }
+            return !Composer.isWordLetter(before)
+        }
+        // The start that earlier answers showed comes first, then the others, newest form first.
+        var starts = forms.reversed().map { caret - $0.utf16.count }
+        if let lineStart, let known = starts.firstIndex(of: lineStart) { starts.swapAt(0, known) }
+        return starts.first { start in
+            canBegin(at: start) && forms.contains { text(start, $0.utf16.count) == $0 }
+        }
+    }
+
+    /// Whether a word can begin at `start`: at the start of the text or after something that is
+    /// not a letter.
+    private static func canBeginWord(at start: Int, _ client: TextClient) -> Bool {
+        guard start > 0 else { return start == 0 }
+        guard let before = client.text(in: TextSpan(location: start - 1, length: 1))?.first else { return false }
+        return !isWordLetter(before)
+    }
+
+    /// Whether `new` is `old` with letters added at its end, which needs no replacement.
+    private static func extends(_ old: String, to new: String) -> Bool {
+        new.count >= old.count && zip(old, new).allSatisfy { $0 == $1 }
     }
 
     /// What the caret stands in or right after.
@@ -342,18 +593,31 @@ public struct Composer {
     }
 
     /// Replaces `old`, which ends at the caret, with `new`, touching only the part that differs.
-    /// What is selected after the caret, a completion, goes with the part that is replaced.
-    private mutating func write(_ new: String, over old: String, at selection: TextSpan, _ client: TextClient) {
-        let kept = zip(old, new).prefix { $0 == $1 }.count
-        let removed = String(old.dropFirst(kept)).utf16.count
-        let added = String(new.dropFirst(kept))
+    /// What is selected after the caret, a completion, goes with the part that is replaced. When
+    /// it is known where the word stands (`placed`), an earlier word that could not be put right
+    /// as it ended is put right in the same change.
+    private mutating func write(_ new: String, over old: String, at selection: TextSpan, placed: Bool, _ client: TextClient) {
+        let from = lead + old
+        if placed {
+            for index in earlier.indices { earlier[index].shown = earlier[index].wanted }
+        }
+        let to = lead + new
+        let kept = zip(from, to).prefix { $0 == $1 }.count
+        let removed = String(from.dropFirst(kept)).utf16.count
+        let added = String(to.dropFirst(kept))
+        replacement = nil
         if removed == 0 {
             if !added.isEmpty { client.insert(added, replacing: nil) }
         } else {
             client.insert(added, replacing: TextSpan(location: selection.location - removed, length: removed + selection.length))
-            notYetShown.append(old)
+            if !old.isEmpty { notYetShown.append(old) }
+            if !added.isEmpty {
+                replacement = (selection.location - removed + added.utf16.count, removed, added)
+            }
         }
+        if old.isEmpty, earlier.isEmpty { lineStart = selection.location }
         shown = new
+        if to.isEmpty { forms.removeAll() } else { forms.append(to) }
         caretAfterWrite = selection.location - removed + added.utf16.count
     }
 

@@ -75,6 +75,8 @@ import Testing
         #expect(settings.outputMode(for: "com.microsoft.VSCode", kind: .codeEditor) == .direct)
         #expect(!Hosts.fallsBackByItself(.codeEditor))
         #expect(Hosts.fallsBackByItself(.chromium) && Hosts.fallsBackByItself(.other))
+        #expect(Hosts.remembersFailure(.other) && !Hosts.remembersFailure(.chromium) && !Hosts.remembersFailure(.codeEditor))
+        #expect(!Hosts.tellsEveryKey(.terminal) && Hosts.tellsEveryKey(.chromium) && Hosts.tellsEveryKey(.other))
         settings.apps["com.apple.Terminal"] = AppRule(output: .composition)
         #expect(settings.outputMode(for: "com.apple.Terminal", kind: .terminal) == .composition)
         settings.forcedOutput = .direct

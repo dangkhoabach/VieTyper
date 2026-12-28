@@ -86,10 +86,15 @@ VieTyper has three ways, and picks one for each application:
   underline under the word and nothing to confirm. Before every change VieTyper reads back what
   is before the caret, and changes it only when it is the word it put there. This is the
   default. A field that completes what you type and selects the rest, such as the address
-  field of a browser, is typed the same way: the completion does not end the word.
+  field of a browser, is typed the same way: the completion does not end the word. So is an
+  application that answers late, such as a browser whose page is busy: VieTyper goes by what
+  it typed itself until the application has caught up, and a word it could not place in the
+  meantime is put right a moment later.
 - **Composition.** The word is held in the system's composition area until it ends. macOS draws
   an underline under it; an input method cannot turn that off. VieTyper falls back to this by
-  itself, and remembers it, for an application whose text cannot be read back reliably.
+  itself for an application that does not replace the text it is asked to, or whose text
+  cannot be read back at all. It remembers that, except for a browser or an application built
+  like one, which is tried in place again the next time.
   Visual Studio Code and the editors built from it are the exception: they are typed in place
   and stay so. The terminal inside them cannot be typed in place, and VieTyper cannot tell it
   from the editor, so Vietnamese typed in that terminal comes out wrong. Set them to

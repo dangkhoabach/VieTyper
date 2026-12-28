@@ -13,6 +13,12 @@ final class InputController: IMKInputController {
     /// Shortcuts made of modifier keys alone.
     private var watcher = ModifierWatcher()
     private var reportedFailure = false
+    /// The next look at words that were left as typed because the application was behind.
+    private var settling: DispatchWorkItem?
+
+    /// How long after a key the application is asked again, in seconds, and how many times.
+    private static let settleDelay = 0.3
+    private static let settleTries = 10
 
     private static let log = Logger(subsystem: "com.dangkhoabach.inputmethod.vietyper", category: "host")
     private static let modifierKeys: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
@@ -112,7 +118,23 @@ final class InputController: IMKInputController {
             // Never the text: only which application cannot be edited in place.
             InputController.log.notice("direct mode not usable in \(self.host, privacy: .public)")
         }
+        settleLater()
         return handled
+    }
+
+    /// A page that is busy shows a word only after its keys have all come, and such a word stays
+    /// as it was typed. It is put right once the application has caught up: a moment after the
+    /// last key, and again while the application is still behind.
+    private func settleLater(tries: Int = InputController.settleTries) {
+        settling?.cancel()
+        settling = nil
+        guard composer.hasUnsettledWords, tries > 0 else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, let client = self.client() else { return }
+            if self.composer.settle(client: IMKClient(client: client)) { self.settleLater(tries: tries - 1) }
+        }
+        settling = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + InputController.settleDelay, execute: work)
     }
 
     /// The pointer was pressed while this field had the keyboard.
@@ -220,6 +242,7 @@ final class InputController: IMKInputController {
         let kind = HostInspector.kind(of: host)
         composer.fallbackMode = Hosts.fallbackMode(for: kind)
         composer.trustsSurroundingText = Hosts.reportsLiveText(kind)
+        composer.seesEveryKey = Hosts.tellsEveryKey(kind)
         composer.allowsFallback = !settings.hasFixedOutput(for: host) && Hosts.fallsBackByItself(kind)
         let mode = session.outputMode(for: host)
         composer.setMode(mode)
