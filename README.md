@@ -142,8 +142,9 @@ What to know about it:
   pointer ends the word being typed, because the caret may have moved.
 - A word that turns out not to be Vietnamese is put back when a key that types something ends
   it, such as Space or Return. Before a shortcut or an arrow key it stays as it is.
-- Steam changes the letters that the Western European code page lacks (ă arrives as a, ế as a
-  question mark). That happens on the Windows side, after VieTyper has handed the letters over.
+- With older versions of Wine, Steam changes the letters that the Western European code page lacks
+  (ă arrives as a, ế as a question mark). That happens on the Windows side, after VieTyper has
+  handed the letters over. ExeHarbor 2.1.3 on macOS 27 has a version in which they arrive as typed.
 
 ### What has been tried
 

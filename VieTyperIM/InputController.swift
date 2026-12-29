@@ -91,14 +91,12 @@ final class InputController: IMKInputController {
             break
         case .passes:
             return false
-        case .writes(let text):
-            client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+        case .usedUp:
             return true
-        case .sendAgain:
-            // A shortcut is let through as it is: Wine reports its modifier keys by other names,
-            // and sent again it could be another shortcut.
-            guard modifiers.isDisjoint(with: [.command, .option]) else { return false }
-            KeyWriter.shared.send(again: event)
+        case .writes(let text):
+            if !text.isEmpty {
+                client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            }
             return true
         }
         watcher.keyPressed()

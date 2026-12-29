@@ -8,12 +8,8 @@ import VieTyperCore
 final class KeyWriter: @unchecked Sendable {
     static let shared = KeyWriter()
 
-    private static let backspace: CGKeyCode = 51
-    /// F20 stands for the text of a rewrite. No keyboard Apple sells has the key, and Wine hands
-    /// it to the input method like any other.
-    private static let textKey: CGKeyCode = 90
-
     private var relay = KeyRelay()
+    private var alarm: DispatchWorkItem?
     private var asked = false
     private var pointerMonitor: Any?
 
@@ -64,35 +60,51 @@ final class KeyWriter: @unchecked Sendable {
         }
     }
 
-    /// Says what a key that the application handed over is. See `KeyRelay`.
-    func receive(_ event: NSEvent) -> KeyRelay.Verdict {
-        relay.receive(
-            isBackspace: event.keyCode == KeyWriter.backspace,
-            isTextKey: event.keyCode == KeyWriter.textKey,
-            at: ProcessInfo.processInfo.systemUptime)
+    /// Says what to do with a key that the application handed over. See `KeyRelay`.
+    func receive(_ event: NSEvent) -> KeyRelay.Answer {
+        guard !relay.isIdle else { return .typed }
+        let answer = relay.receive(KeyWriter.press(of: event), at: ProcessInfo.processInfo.systemUptime)
+        follow()
+        return answer
     }
 
-    /// Sends `count` Backspace keys, the key that stands for `text`, and `key` again when given.
+    /// Replaces the last `count` characters with `text`, and sends `key` again behind it when given.
     func rewrite(last count: Int, with text: String, thenAgain key: NSEvent?) {
-        relay.begin(backspaces: count, text: text, at: ProcessInfo.processInfo.systemUptime)
-        for _ in 0..<count { press(KeyWriter.backspace) }
-        if !text.isEmpty { press(KeyWriter.textKey) }
-        if let key { send(again: key) }
+        relay.begin(backspaces: count, text: text, thenAgain: key.map(KeyWriter.press), at: ProcessInfo.processInfo.systemUptime)
+        follow()
     }
 
-    /// Sends a key the user typed once more, behind the keys already sent. It is made anew from
-    /// its key and its modifier keys: an event that came through InputMethodKit cannot be sent.
-    func send(again event: NSEvent) {
-        press(event.keyCode, holding: CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue)))
+    private static func press(of event: NSEvent) -> KeyRelay.Press {
+        let flags = event.modifierFlags
+        return KeyRelay.Press(
+            code: event.keyCode, shift: flags.contains(.shift),
+            isShortcut: !flags.isDisjoint(with: [.command, .option]), flags: flags.rawValue)
     }
 
-    /// The modifier keys stay as they are held unless others are given: Wine reads them from
-    /// every key it is sent.
-    private func press(_ key: CGKeyCode, holding flags: CGEventFlags? = nil) {
-        let held = flags ?? CGEventSource.flagsState(.combinedSessionState)
+    /// Sends what the relay wants sent, and wakes it when it wants to be woken.
+    private func follow() {
+        for key in relay.outbox { send(key) }
+        relay.outbox = []
+        alarm?.cancel()
+        alarm = nil
+        guard let due = relay.due else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            relay.wake(at: ProcessInfo.processInfo.systemUptime)
+            follow()
+        }
+        alarm = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0, due - ProcessInfo.processInfo.systemUptime), execute: work)
+    }
+
+    /// Presses a key. One the user typed is made anew from its key and its modifier keys: an event
+    /// that came through InputMethodKit cannot be sent. With the others the modifier keys stay as
+    /// they are held, since Wine reads them from every key it is sent.
+    private func send(_ key: KeyRelay.Press) {
+        let flags = key.flags.map { CGEventFlags(rawValue: UInt64($0)) } ?? CGEventSource.flagsState(.combinedSessionState)
         for down in [true, false] {
-            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down) else { continue }
-            event.flags = held
+            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: key.code, keyDown: down) else { continue }
+            event.flags = flags
             event.post(tap: .cgSessionEventTap)
         }
     }
